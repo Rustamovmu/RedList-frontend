@@ -24,8 +24,8 @@ export function share(part: number, whole: number): number {
  * one tile per animal group with the share of it that is threatened and a silhouette, then a call to help.
  * Every figure counts published species in this catalogue (GET /filters), never the world (PLAN §4). "Threatened" is
  * the headline assessment's category being CR, EN or VU, as the API counts it. Groups with no species are left out,
- * the largest group comes first, and tiles in the last row stretch to fill it. At most six tiles a row (D-079), so a
- * tile has room for its text and its silhouette side by side.
+ * the largest group comes first, and tiles in the last row stretch to fill it. At most four tiles a row (D-080), so a
+ * tile has room for its text and a large silhouette side by side.
  */
 export function ThreatenedBand({ filters }: { filters: Filters }) {
   if (filters.total === 0) return null;
@@ -82,15 +82,16 @@ function GroupShare({ group: g }: { group: Group }) {
   const pct = share(g.threatened, g.count);
   const detail = `${g.threatened} of ${g.count} ${label.toLowerCase()} in this catalogue ${g.threatened === 1 ? 'is' : 'are'} threatened`;
   return (
-    <li className="flex grow basis-[calc(50%-1px)] sm:basis-[calc(100%/3-1px)] lg:basis-[calc(25%-1px)] xl:basis-[calc(100%/6-1px)]">
+    <li className="flex grow basis-[calc(50%-1px)] sm:basis-[calc(100%/3-1px)] lg:basis-[calc(25%-1px)]">
       <Link
         href={`/species?group=${g.value}&${THREATENED_QUERY}`}
         aria-label={`${label} ${pct}%, ${detail}.`}
-        className="group relative flex min-h-36 w-full flex-col gap-2 overflow-hidden bg-band-tile px-4 py-4 transition-colors duration-150 hover:bg-band-tile-hover focus-visible:bg-band-tile-hover focus-visible:outline-offset-[-3px] sm:min-h-32 sm:flex-row-reverse sm:gap-4 sm:px-5 sm:py-5"
+        className="group relative flex min-h-40 w-full flex-col gap-2 overflow-hidden bg-band-tile px-4 py-4 transition-colors duration-150 hover:bg-band-tile-hover focus-visible:bg-band-tile-hover focus-visible:outline-offset-[-3px] sm:min-h-32 sm:flex-row-reverse sm:gap-3 sm:px-5 sm:py-5"
       >
-        {/* The silhouette takes only the room the text leaves, so the two never overlap. Phones: above the text, on the
-            right. From sm: to the right of the text (row-reverse), which sits at the top so the note below never covers it. */}
-        <span className="relative min-h-0 min-w-0 flex-1">
+        {/* The silhouette takes only the room the text leaves, so the two never overlap (D-079), and runs past the tile's
+            padding to a small margin from its edges (D-080). Phones: above the text, on the right. From sm: to the right
+            of the text (row-reverse), which sits at the top so the note below never covers it. */}
+        <span className="relative -mt-4 -mr-4 min-h-0 min-w-0 flex-1 sm:-my-5 sm:-mr-5">
           {silhouette ? (
             <Image
               src={silhouette.src}
@@ -98,7 +99,7 @@ function GroupShare({ group: g }: { group: Group }) {
               width={silhouette.width}
               height={silhouette.height}
               unoptimized
-              className="pointer-events-none absolute inset-0 h-full w-full object-contain object-right-top sm:object-right"
+              className="pointer-events-none absolute top-1.5 right-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] object-contain object-right-top sm:top-2 sm:right-2 sm:h-[calc(100%-1rem)] sm:w-[calc(100%-1rem)] sm:object-right"
             />
           ) : null}
         </span>
