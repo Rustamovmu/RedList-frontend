@@ -33,36 +33,36 @@ export function ThreatenedBand({ filters }: { filters: Filters }) {
   const perGroup = groups.length > 0 && groups.every((g) => Number.isInteger(g.threatened));
   return (
     <section aria-labelledby="threatened-band-h" className="bg-alarm text-white">
-      <div className="wrap pt-10 pb-16 lg:pt-14 lg:pb-24">
-        <h2 id="threatened-band-h" className="text-[clamp(2.25rem,5.4vw,5rem)] leading-[1.06] tracking-[-0.02em] text-balance">
+      <div className="wrap pt-8 pb-12 lg:pt-10 lg:pb-14">
+        <h2 id="threatened-band-h" className="text-[clamp(2rem,4vw,3.5rem)] leading-[1.06] tracking-[-0.02em] text-balance">
           <span className="block font-bold">{filters.threatened} species</span>{' '}
           <span className="block font-normal">{filters.threatened === 1 ? 'is' : 'are'} threatened with extinction</span>
         </h2>
-        <p className="mt-5 max-w-[40ch] text-[clamp(1.25rem,2.3vw,2rem)] leading-snug lg:mt-7">
+        <p className="mt-3 max-w-[40ch] text-[clamp(1.125rem,1.7vw,1.5rem)] leading-snug lg:mt-4">
           That is {share(filters.threatened, filters.total)}% of the {filters.total} species in this catalogue.
         </p>
 
         {perGroup ? (
           <>
-            <ul className="mt-10 flex flex-wrap gap-px lg:mt-14">
+            <ul className="mt-7 flex flex-wrap gap-px lg:mt-9">
               {groups.map((g) => (
                 <GroupShare key={g.value} group={g} />
               ))}
             </ul>
-            <p className="mt-4 max-w-[75ch] text-sm leading-relaxed">
+            <p className="mt-3 max-w-[75ch] text-sm leading-relaxed">
               Each tile shows the share of that group&rsquo;s species in this catalogue that are threatened (CR, EN or VU). These are not totals for the world.
             </p>
           </>
         ) : null}
 
-        <div className="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8 lg:mt-12">
+        <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6 lg:mt-8">
           <Link
             href="/support"
-            className="inline-flex min-h-14 shrink-0 items-center bg-alarm-cta px-8 text-lg font-semibold text-black transition-colors duration-150 hover:bg-white sm:text-xl"
+            className="inline-flex min-h-12 shrink-0 items-center bg-alarm-cta px-6 text-base font-semibold text-black transition-colors duration-150 hover:bg-white sm:text-lg"
           >
             Take action
           </Link>
-          <p className="max-w-[60ch] text-lg leading-snug sm:text-xl">Find a credible way to help, through reviewed links to independent conservation organizations.</p>
+          <p className="max-w-[60ch] text-base leading-snug sm:text-lg">Find a credible way to help, through reviewed links to independent conservation organizations.</p>
         </div>
       </div>
     </section>
@@ -85,9 +85,9 @@ function GroupShare({ group: g }: { group: Group }) {
       <Link
         href={`/species?group=${g.value}&${THREATENED_QUERY}`}
         aria-label={`${label} ${pct}%, ${detail}.`}
-        className="group relative isolate flex min-h-40 w-full flex-col justify-end overflow-hidden bg-alarm-deep px-4 py-4 transition-colors duration-150 hover:bg-alarm-deeper focus-visible:bg-alarm-deeper focus-visible:outline-offset-[-3px] sm:min-h-44 sm:flex-row sm:items-center sm:justify-start sm:px-5 sm:py-5"
+        className="group relative isolate flex min-h-36 w-full flex-col justify-end overflow-hidden bg-alarm-deep px-4 py-4 transition-colors duration-150 hover:bg-alarm-deeper focus-visible:bg-alarm-deeper focus-visible:outline-offset-[-3px] sm:min-h-32 sm:flex-row sm:items-start sm:justify-start sm:px-5 sm:py-5"
       >
-        {/* Phones: top right, above the text. From sm: on the right, beside it, as in the reference. */}
+        {/* Phones: top right, above the text. From sm: on the right, beside the text, which sits at the top so the note below never covers it. */}
         {silhouette ? (
           <Image
             src={silhouette.src}
@@ -95,7 +95,7 @@ function GroupShare({ group: g }: { group: Group }) {
             width={silhouette.width}
             height={silhouette.height}
             unoptimized
-            className="pointer-events-none absolute top-4 right-3 -z-10 h-[42%] w-[60%] object-contain object-right-top sm:inset-y-6 sm:right-4 sm:h-[calc(100%-3rem)] sm:w-[44%] sm:object-right xl:w-[40%]"
+            className="pointer-events-none absolute top-4 right-3 -z-10 h-[42%] w-[60%] object-contain object-right-top sm:top-4 sm:right-4 sm:h-[calc(100%-3rem)] sm:w-[44%] sm:object-right xl:w-[40%]"
           />
         ) : null}
         <span className="flex flex-col">
@@ -104,7 +104,7 @@ function GroupShare({ group: g }: { group: Group }) {
         </span>
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-2 bottom-2 bg-[#2a0a06] px-2.5 py-1.5 text-xs leading-snug opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="pointer-events-none absolute inset-x-2 bottom-2 bg-[#2a0a06] px-2.5 py-1 text-xs leading-snug opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
         >
           {detail}
         </span>
