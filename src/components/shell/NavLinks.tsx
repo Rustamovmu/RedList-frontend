@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCompare } from '@/components/compare/compare-store';
 import { AccountLink } from '@/components/shell/AccountLink';
 import { CompareCounter } from '@/components/shell/CompareCounter';
+import { HeaderSearch } from '@/components/search/HeaderSearch';
 import { GridIcon } from '@/components/shell/Icons';
 
 const TEXT_LINKS = [
@@ -43,6 +44,10 @@ export function NavLinks() {
           <CompareCounter />
         </li>
       ) : null}
+      {/* Search sits before Explore from md up (D-074). Phones have no room for it; their Explore page suggests species. */}
+      <li className="hidden md:list-item">
+        <HeaderSearch />
+      </li>
       <li className="ml-auto md:ml-0">
         <Link
           href="/species"

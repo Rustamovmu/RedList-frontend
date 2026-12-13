@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { CardsParallax, type iCardItem } from '@/components/ui/scroll-cards';
 import { WholePhoto } from '@/components/WholePhoto';
 import type { components } from '@/contracts/api';
-import { IUCN_LABEL } from '@/lib/iucn';
-import { GROUP_LABEL } from '@/lib/labels';
 import { SITE_NAME } from '@/lib/site';
 
 type Card = components['schemas']['SpeciesCardDto'];
@@ -17,21 +15,6 @@ const RULES = [
 
 /** The card is at most 68.75 rem (1100 px) wide, and narrower than the screen below that. */
 const SIZES = '(min-width: 1152px) 1100px, 100vw';
-
-/**
- * What the catalogue says about a species, in words: its status with the assessment's year and scope, and its
- * animal group. Nothing here is written for the card; a missing date is left out, never guessed.
- */
-function speciesLine(c: Card): string {
-  const parts: string[] = [];
-  if (c.status) {
-    const year = c.status.assessedOn?.slice(0, 4);
-    const scope = c.status.scope === 'regional' ? ' (regional)' : '';
-    parts.push(`${IUCN_LABEL[c.status.category]}${scope}${year ? `, assessed ${year}` : ''}`);
-  }
-  parts.push(GROUP_LABEL[c.displayGroup]);
-  return parts.join(' · ');
-}
 
 function photoOf(card: Card | null) {
   const image = card?.image;
@@ -48,14 +31,13 @@ function captionOf(card: Card | null) {
 }
 
 /**
- * "How we source facts" on the home page (DECISIONS D-068): the section's three rules, then threatened species from
- * this catalogue, as the scroll cards kit's photo cards. Each card stays pinned below the navigation while the next
+ * "How we source facts" on the home page (DECISIONS D-068): the section's three rules, as the scroll cards kit's photo
+ * cards. (The four species cards that followed them were removed in D-075: they were not about sourcing.) Each card stays pinned below the navigation while the next
  * slides up over it. Each card has a catalogue photo shown whole with a blurred fill (WholePhoto, D-039) under a
  * scrim, with the species named at its foot like every other photo on the page (credits on /credits, D-055). A rule
- * card without a photo keeps the navy panel. A species card shows the name, the status with its year, and the group.
- * Pure scroll, so nothing moves by itself. The section renders on the server, and the photos load lazily.
+ * card without a photo keeps the navy panel. Pure scroll, so nothing moves by itself. The section renders on the server, and the photos load lazily.
  */
-export function SourceCards({ photos, species }: { photos: (Card | null)[]; species: Card[] }) {
+export function SourceCards({ photos }: { photos: (Card | null)[] }) {
   const base = { color: 'var(--color-panel)', textColor: '#ffffff' };
   const items: iCardItem[] = [
     ...RULES.map((rule, i) => {
@@ -71,15 +53,6 @@ export function SourceCards({ photos, species }: { photos: (Card | null)[]; spec
         caption: captionOf(card),
       };
     }),
-    ...species.map((card) => ({
-      ...base,
-      title: card.commonName ?? card.scientificName,
-      description: speciesLine(card),
-      tag: card.displayGroup,
-      link: `/species/${card.slug}`,
-      media: photoOf(card),
-      caption: captionOf(card),
-    })),
   ];
 
   return (

@@ -75,6 +75,66 @@ test('the compare counter keeps clear of the logo, with no horizontal overflow (
   await expectNoHorizontalOverflow(page);
 });
 
+test('the home page leads with the ways in: threatened species and animal groups before the showcase sections (D-075)', async ({ page }) => {
+  await page.goto('/');
+  const headings = await page.locator('main h2').allTextContents();
+  const at = (name: string) => headings.findIndex((h) => h.trim() === name);
+  expect(headings).not.toContain('Meet the animals'); // the photo strip (D-067) is gone
+  expect(at('Threatened species in this catalogue')).toBeGreaterThanOrEqual(0);
+  expect(at('Threatened species in this catalogue')).toBeLessThan(at('Browse by animal group'));
+  expect(at('Browse by animal group')).toBeLessThan(at('How we source facts'));
+  expect(at('How we source facts')).toBeLessThan(at('Find a credible way to help'));
+  // "How we source facts" holds its three rules and no species cards.
+  const how = page.locator('section[aria-labelledby="how"]');
+  await expect(how.getByRole('heading', { level: 3 })).toHaveText(['Sourced', 'Measured', 'Reviewed']);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('the home page says how many species in this catalogue are threatened, overall and per animal group (D-076)', async ({ page }) => {
+  await page.goto('/');
+  const band = page.locator('section[aria-labelledby="threatened-band-h"]');
+  // Fixtures: 6 published species; the mammal (EN) and the reptile (CR) are threatened.
+  await expect(band.getByRole('heading', { level: 2 })).toHaveText('2 species are threatened with extinction');
+  await expect(band).toContainText('That is 33% of the 6 species in this catalogue.');
+  await expect(band).toContainText('These are not totals for the world.');
+  // One tile per group with species, the share threatened in its name, linking to that group's threatened species.
+  await expect(band.getByRole('listitem')).toHaveCount(6);
+  const mammals = band.getByRole('link', { name: 'Mammals 100%, 1 of 1 mammals in this catalogue is threatened.' });
+  await expect(mammals).toHaveAttribute('href', '/species?group=mammal&category=CR&category=EN&category=VU&sort=status');
+  // The bird is VU only in a regional assessment; its headline (global) category is LC.
+  await expect(band.getByRole('link', { name: 'Birds 0%, 0 of 1 birds in this catalogue are threatened.' })).toBeVisible();
+  // The silhouettes are decorative and served from our own domain.
+  await expect(band.locator('img[alt=""][src="/silhouettes/mammal.svg"]')).toHaveCount(1);
+  await expect(band.getByRole('link', { name: 'Take action' })).toHaveAttribute('href', '/support');
+  await expectNoHorizontalOverflow(page);
+
+  // The silhouettes' artists and licences are listed on /credits.
+  await page.goto('/credits');
+  const silhouettes = page.locator('section[aria-labelledby="silhouettes-h"]');
+  await expect(silhouettes.getByRole('listitem')).toHaveCount(11);
+  await expect(silhouettes.getByRole('listitem').filter({ hasText: 'Varanus komodoensis' })).toContainText('Steven Traver · CC0 1.0 · Source');
+});
+
+test('Explore, Map and Compare show their tool in the first screen, under a compact picture header (D-073)', async ({ page }, testInfo) => {
+  // On a desktop the tool starts in the top 70% of the screen (the tall header of D-053 put it near 86% at 1280 × 800).
+  // A phone's header holds the search itself, so there the tool only has to start within the first screen.
+  const height = page.viewportSize()!.height * (testInfo.project.name === 'desktop' ? 0.7 : 1);
+  const tops: Array<[string, () => Promise<{ y: number } | null>]> = [
+    ['/species', () => page.getByRole('status').filter({ hasText: 'species in this catalogue match' }).boundingBox()],
+    ['/map', () => page.getByTestId('map-canvas').boundingBox()],
+    ['/compare?species=fictus-regionalis,fictus-captivus', () => page.getByRole('link', { name: 'Regional example bird (fixture)' }).filter({ visible: true }).boundingBox()],
+  ];
+  for (const [path, box] of tops) {
+    await page.goto(path);
+    // The header picture is still there (D-048, D-050, D-051).
+    await expect(page.locator('main header img')).toBeVisible();
+    const b = await box();
+    expect(b, path).not.toBeNull();
+    expect(b!.y, `${path}: the tool starts in the first screen`).toBeLessThan(height);
+    await expectNoHorizontalOverflow(page);
+  }
+});
+
 test('the photo credits page gives each photo its creator, licence deed and species, linked from the footer (D-055)', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Photo credits' }).click();

@@ -26,6 +26,19 @@ export const BASIS_LABEL: Record<Estimate['basis'], string> = {
   mature_individuals: 'mature individuals', breeding_pairs: 'breeding pairs', individuals: 'individuals (all ages)', other: 'other unit',
 };
 
+/**
+ * What an estimate counts, in words (D-071). The three fixed bases have a label. For `other` the editor describes the
+ * unit in the estimate's method (e.g. "Females nesting each year") or, without one, in its uncertainty note; that text is
+ * shown as written, after "counted as:", so a reader never sees the bare words "other unit". `from` says which field
+ * was used, so a page that lists the method or the note separately can leave out the copy.
+ */
+export function unitOf(e: Estimate): { text: string; from: 'basis' | 'method' | 'note' | 'none' } {
+  if (e.basis !== 'other') return { text: BASIS_LABEL[e.basis], from: 'basis' };
+  if (e.method) return { text: `counted as: ${e.method}`, from: 'method' };
+  if (e.uncertaintyNote) return { text: `counted as: ${e.uncertaintyNote}`, from: 'note' };
+  return { text: 'in a unit the source does not name', from: 'none' };
+}
+
 export const TREND_LABEL: Record<string, string> = {
   increasing: 'Increasing', decreasing: 'Decreasing', stable: 'Stable', unknown: 'Trend unknown',
 };

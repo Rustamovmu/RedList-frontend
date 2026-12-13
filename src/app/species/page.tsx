@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { FilterDrawer } from '@/components/explore/FilterDrawer';
 import { type HeaderImage, PageHeader } from '@/components/PageHeader';
-import { SearchIcon } from '@/components/shell/Icons';
+import { SpeciesCombobox } from '@/components/search/SpeciesCombobox';
 import { Pagination } from '@/components/Pagination';
 import { SpeciesCard } from '@/components/SpeciesCard';
 import { STATUS_SWATCH } from '@/components/StatusBadge';
@@ -82,6 +83,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         kicker="Catalogue"
         title="Explore species"
         image={HEADER_IMAGE}
+        compact
         lead={
           <>
             {filters ? <><strong>{filters.total} species</strong> in this catalogue. </> : null}
@@ -90,17 +92,13 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         }
       >
         <div className="mt-8 grid max-w-[64rem] gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="searchbox h-14">
-            <label htmlFor="explore-q" className="sr-only">Search names</label>
-            <input id="explore-q" name="q" type="search" defaultValue={state.q} placeholder="Common or scientific name" />
-            <button type="submit">
-              <span className="sr-only">Search</span>
-              <SearchIcon />
-            </button>
-          </div>
+          {/* Suggests species while typing (D-074); Enter still submits the whole form with its filters. Keyed by the
+              search, so the box shows the URL's text again after a link (a chip, Back) changes it. */}
+          <SpeciesCombobox key={state.q} inputId="explore-q" variant="inline" defaultValue={state.q} label="Search names" />
           <label className="flex items-center gap-3">
             <span className="shrink-0 text-sm font-semibold text-fog">Sort by</span>
             <select name="sort" defaultValue={state.sort} className="field h-14 min-w-0 flex-1 bg-black text-[0.9375rem] font-medium sm:w-56 sm:flex-none">
+              <option value="relevance">Best match</option>
               <option value="name">Name</option>
               <option value="status">Most threatened first</option>
               <option value="reviewed">Recently reviewed</option>
@@ -172,6 +170,21 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           ) : list.items.length === 0 ? (
             <div className="panel px-6 py-10">
               <p className="text-xl font-bold text-white">No species match {chips.length || state.q ? 'these filters' : 'yet'}.</p>
+              {list.suggestions.length ? (
+                // A search that matches nothing because of its spelling: the closest published names (D-074).
+                <p className="mt-3 text-lg text-fog" data-testid="did-you-mean">
+                  Did you mean{' '}
+                  {list.suggestions.map((s, i) => (
+                    <Fragment key={s.slug}>
+                      {i ? (i === list.suggestions.length - 1 ? ' or ' : ', ') : null}
+                      <Link href={`/species/${s.slug}`} className="link font-semibold">
+                        {s.commonName ?? <i>{s.scientificName}</i>}
+                      </Link>
+                    </Fragment>
+                  ))}
+                  ?
+                </p>
+              ) : null}
               {chips.length || state.q ? (
                 <p className="mt-2 text-fog">Try removing a filter, or <Link href="/species" className="link">reset all filters</Link>.</p>
               ) : null}

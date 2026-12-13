@@ -4,7 +4,15 @@
  */
 export const LIST_KEYS = ['group', 'environment', 'category', 'region', 'habitat', 'trend'] as const;
 export type ListKey = (typeof LIST_KEYS)[number];
-export type ExploreState = { q: string; sort: 'name' | 'status' | 'reviewed'; page: number } & Record<ListKey, string[]>;
+export const SORT_VALUES = ['relevance', 'name', 'status', 'reviewed'] as const;
+export type ExploreSort = (typeof SORT_VALUES)[number];
+export type ExploreState = { q: string; sort: ExploreSort; page: number } & Record<ListKey, string[]>;
+
+/**
+ * The default sort is "best match" (D-074): with a search, the closest names first; without one the API orders it by
+ * name, as before. So a search typed into the form ranks by relevance unless the visitor picked another sort.
+ */
+export const DEFAULT_SORT: ExploreSort = 'relevance';
 
 type Raw = Record<string, string | string[] | undefined>;
 
@@ -17,7 +25,7 @@ export function readExplore(raw: Raw): ExploreState {
   const qRaw = Array.isArray(raw.q) ? raw.q[0] : raw.q;
   const state = {
     q: (qRaw ?? '').slice(0, 100),
-    sort: sortRaw === 'status' || sortRaw === 'reviewed' ? sortRaw : 'name',
+    sort: (SORT_VALUES as readonly string[]).includes(sortRaw ?? '') ? (sortRaw as ExploreSort) : DEFAULT_SORT,
     page: Number.isInteger(pageRaw) && pageRaw > 0 && pageRaw <= 1000 ? pageRaw : 1,
   } as ExploreState;
   for (const k of LIST_KEYS) state[k] = values(raw[k]);
@@ -29,7 +37,7 @@ export function exploreHref(s: ExploreState): string {
   const p = new URLSearchParams();
   if (s.q) p.set('q', s.q);
   for (const k of LIST_KEYS) for (const v of s[k]) p.append(k, v);
-  if (s.sort !== 'name') p.set('sort', s.sort);
+  if (s.sort !== DEFAULT_SORT) p.set('sort', s.sort);
   if (s.page > 1) p.set('page', String(s.page));
   const qs = p.toString();
   return qs ? `/species?${qs}` : '/species';

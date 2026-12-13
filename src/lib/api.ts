@@ -8,6 +8,12 @@ import type { paths } from '@/contracts/api';
  */
 const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
+/**
+ * Backstop (DECISIONS D-071): cached reads also expire after an hour. The tag call after a publish stays the way
+ * changes appear at once; this only bounds how long a page can stay stale when that call never arrives.
+ */
+const BACKSTOP_SECONDS = 3600;
+
 type GetPath = { [P in keyof paths]: paths[P] extends { get: unknown } ? P : never }[keyof paths];
 type JsonOk<P extends GetPath> = paths[P]['get'] extends { responses: { 200: { content: { 'application/json': infer R } } } } ? R : never;
 
@@ -40,7 +46,7 @@ export async function apiGet<P extends GetPath>(
   const url = `${API}${resolved}${qs.size ? `?${qs}` : ''}`;
   const res = await fetch(url, {
     headers: { accept: 'application/json' },
-    next: { tags: opts.tags ?? [], revalidate: opts.revalidate ?? false },
+    next: { tags: opts.tags ?? [], revalidate: opts.revalidate ?? BACKSTOP_SECONDS },
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;

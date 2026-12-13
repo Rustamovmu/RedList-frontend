@@ -116,8 +116,11 @@ export function SpeciesGlobe({ entries }: { entries: GlobeEntry[] }) {
           }
         />
       ) : (
-        // Holds the globe's place until it is drawn, so the page does not jump.
-        <div aria-hidden className="mt-4 h-[40rem] md:h-[33rem]" />
+        // Holds the globe's place until it is drawn, so the page does not jump. A quiet outline of the globe shows
+        // instead of an empty black space (D-075).
+        <div aria-hidden className="mt-4 flex h-[40rem] items-center justify-center md:h-[33rem]">
+          <div className="aspect-square w-[min(26rem,78vw)] rounded-full border border-rule bg-panel/40" />
+        </div>
       )}
     </section>
   );

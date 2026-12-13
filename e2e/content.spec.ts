@@ -91,6 +91,28 @@ test('the population key fact shows one estimate with its basis, context, place 
   await expectNoHorizontalOverflow(page);
 });
 
+test('a figure in a unit of its own says what it counts, never "other unit" (D-071)', async ({ page }) => {
+  await page.goto('/species/fictus-generalis');
+  const fact = page.getByTestId('population-fact');
+  await expect(fact).toContainText('at least 120');
+  await expect(fact).toContainText('counted as: Adults seen at light traps in one season (synthetic)');
+  await expect(fact).toContainText('Wild · Global · 2020');
+  const section = page.locator('section#population');
+  await expect(section).toContainText('counted as: Adults seen at light traps in one season (synthetic)');
+  // The method names the unit next to the figure, so it is not repeated as a chip below it.
+  await expect(section.getByText('Adults seen at light traps in one season (synthetic)')).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText(/\bother unit\b/);
+  await expectNoHorizontalOverflow(page);
+
+  await page.goto('/compare?species=fictus-generalis,fictus-regionalis');
+  const main = page.locator('main');
+  await expect(main.getByText('counted as: Adults seen at light traps in one season (synthetic)').filter({ visible: true })).toBeVisible();
+  await expect(main).not.toContainText(/\bother unit\b/);
+  // "Where it lives" names the environment and the places on their own labelled lines.
+  await expect(main.getByText('Places: Ethiopia').filter({ visible: true })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
+
 test('cards and the home hero show the photo without a credit line or caption, same-origin only', async ({ page }) => {
   const { leaked } = await blockOutbound(page);
   await page.goto('/');

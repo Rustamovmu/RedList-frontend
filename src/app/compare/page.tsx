@@ -6,7 +6,7 @@ import { type HeaderImage, PageHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import type { components } from '@/contracts/api';
 import { ApiError, apiGet } from '@/lib/api';
-import { BASIS_LABEL, ENVIRONMENT_LABEL, estimateValue, GROUP_LABEL, referencePeriod, TREND_LABEL } from '@/lib/labels';
+import { ENVIRONMENT_LABEL, estimateValue, GROUP_LABEL, referencePeriod, TREND_LABEL, unitOf } from '@/lib/labels';
 
 export const metadata: Metadata = { title: 'Compare species', robots: { index: false, follow: true } };
 
@@ -56,7 +56,7 @@ const ROWS: Array<{ key: string; label: string; cell: (p: Profile) => React.Reac
             return (
               <li key={i}>
                 <span className="font-semibold text-white">{v ?? 'Unknown'}</span>
-                {v && e.form !== 'qualitative' ? ` ${BASIS_LABEL[e.basis]}` : ''}
+                {v && e.form !== 'qualitative' ? ` ${unitOf(e).text}` : ''}
                 <div className="mt-0.5 text-[0.8125rem] text-muted">
                   {e.context === 'wild' ? 'Wild' : 'Captive'} · {e.scope === 'global' ? 'Global' : (e.region?.name ?? 'Regional')}
                   {period ? ` · ${period}` : ''}
@@ -84,15 +84,19 @@ const ROWS: Array<{ key: string; label: string; cell: (p: Profile) => React.Reac
   {
     key: 'geography',
     label: 'Where it lives',
+    // Two labelled lines, so a missing environment never reads as "Unknown" above a list of places (D-071).
     cell: (p) => (
       <>
-        <div>{p.geography.environments.map((e) => ENVIRONMENT_LABEL[e]).join(', ') || <Unknown />}</div>
+        <div>
+          <span className="text-muted">Environment: </span>
+          {p.geography.environments.length ? p.geography.environments.map((e) => ENVIRONMENT_LABEL[e]).join(', ') : <Unknown>not recorded</Unknown>}
+        </div>
         <div className="mt-1 text-[0.8125rem] text-muted">
           {p.geography.locationWithheld
             ? 'Locations withheld to protect this species'
             : p.geography.regions.length
-              ? p.geography.regions.map((r) => r.region.name).join(', ')
-              : 'Countries not yet documented'}
+              ? `Places: ${p.geography.regions.map((r) => r.region.name).join(', ')}`
+              : 'Countries and seas not yet documented'}
         </div>
       </>
     ),
@@ -240,6 +244,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         kicker="Side by side"
         title="Compare species"
         image={HEADER_IMAGE}
+        compact
         lead={
           <>
             Up to three species, with <strong>no overall score</strong>. Figures with different units, places or dates are never combined.

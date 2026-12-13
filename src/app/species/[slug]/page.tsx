@@ -13,8 +13,8 @@ import { ApiError, apiGet } from '@/lib/api';
 import { mediaSrc } from '@/lib/media';
 import { absolute, jsonLd } from '@/lib/site';
 import {
-  ACTION_LABEL, BASIS_LABEL, ENVIRONMENT_LABEL, estimateValue, formatDate, GROUP_PLURAL, headlineEstimate, ORIGIN_LABEL, PRESENCE_LABEL,
-  referencePeriod, SEASON_LABEL, TREND_LABEL,
+  ACTION_LABEL, ENVIRONMENT_LABEL, estimateValue, formatDate, GROUP_PLURAL, headlineEstimate, ORIGIN_LABEL, PRESENCE_LABEL,
+  referencePeriod, SEASON_LABEL, TREND_LABEL, unitOf,
 } from '@/lib/labels';
 
 type Profile = components['schemas']['SpeciesProfileDto'];
@@ -35,7 +35,7 @@ const SECTIONS = [
 async function load(slug: string): Promise<Profile> {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) notFound();
   try {
-    // Cached until the API revalidates this tag on publish (PLAN §3 "Caching").
+    // Cached until the API revalidates this tag on publish (PLAN §3 "Caching"), with an hourly backstop (D-071).
     return await apiGet('/api/v1/species/{slug}', { params: { slug }, tags: [`species:${slug}`, 'catalogue'] });
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound();
@@ -285,6 +285,8 @@ export default async function SpeciesPage({ params }: Params) {
                     const value = estimateValue(e);
                     const period = referencePeriod(e.referenceStart, e.referenceEnd);
                     const words = e.form === 'qualitative';
+                    // With a figure, the unit is named next to it; the method or note that names it is not repeated below.
+                    const unit = value && !words ? unitOf(e) : null;
                     return (
                       <li key={i} className="panel flex flex-col px-6 py-6">
                         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
@@ -295,16 +297,16 @@ export default async function SpeciesPage({ params }: Params) {
                           ) : (
                             <span className="figures text-[clamp(2.25rem,4vw,3.25rem)] font-bold leading-none tracking-[-0.03em] text-lime">{value}</span>
                           )}
-                          {value && !words ? <span className="text-[0.9375rem] font-medium text-fog">{BASIS_LABEL[e.basis]}</span> : null}
+                          {unit ? <span className="text-[0.9375rem] font-medium text-fog">{unit.text}</span> : null}
                           <Cite ids={[e.sourceId]} index={index} />
                         </p>
                         <p className="mt-5 flex flex-wrap gap-2" aria-label="Context of this estimate">
                           <span className="chip">{e.context === 'wild' ? 'Wild' : 'Captive'}</span>
                           <span className="chip">{e.scope === 'global' ? 'Global' : (e.region?.name ?? 'Regional')}</span>
                           <span className="chip">{period ?? 'date not stated'}</span>
-                          {e.method ? <span className="chip">{e.method}</span> : null}
+                          {e.method && unit?.from !== 'method' ? <span className="chip">{e.method}</span> : null}
                         </p>
-                        {e.uncertaintyNote ? <p className="mt-4 text-[0.9375rem] text-fog">Uncertainty: {e.uncertaintyNote}</p> : null}
+                        {e.uncertaintyNote && unit?.from !== 'note' ? <p className="mt-4 text-[0.9375rem] text-fog">Uncertainty: {e.uncertaintyNote}</p> : null}
                       </li>
                     );
                   })}
@@ -559,6 +561,9 @@ function Section({ n, id, title, children }: { n: number; id: string; title: str
  */
 function PopulationFact({ e, more }: { e: Estimate; more: number }) {
   const value = estimateValue(e);
+  const unit = value !== null && e.form !== 'qualitative' ? unitOf(e) : null;
+  // A unit the editor describes in words can be a long sentence: it gets its own smaller line under the figure (D-071).
+  const ownLine = unit !== null && unit.from !== 'basis';
   return (
     <>
       <span className="block font-semibold text-white">
@@ -566,12 +571,15 @@ function PopulationFact({ e, more }: { e: Estimate; more: number }) {
           'Unknown'
         ) : e.form === 'qualitative' ? (
           value
+        ) : ownLine ? (
+          <span className="figures">{value}</span>
         ) : (
           <>
-            <span className="figures">{value}</span> <span className="font-medium text-fog">{BASIS_LABEL[e.basis]}</span>
+            <span className="figures">{value}</span> <span className="font-medium text-fog">{unit?.text}</span>
           </>
         )}
       </span>
+      {ownLine ? <span className="mt-0.5 block text-[0.8125rem] font-medium text-fog">{unit.text}</span> : null}
       <span className="mt-0.5 block text-[0.8125rem] font-medium text-muted">
         {e.context === 'wild' ? 'Wild' : 'Captive'} · {e.scope === 'global' ? 'Global' : (e.region?.name ?? 'Regional')} ·{' '}
         {referencePeriod(e.referenceStart, e.referenceEnd) ?? 'date not stated'}

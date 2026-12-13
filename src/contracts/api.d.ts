@@ -1660,12 +1660,19 @@ export interface components {
             media: components["schemas"]["MediaRefDto"][];
             supportLinks: components["schemas"]["SupportLinkRefDto"][];
         };
+        SuggestionDto: {
+            slug: string;
+            commonName: string | null;
+            scientificName: string;
+        };
         SpeciesListDto: {
             items: components["schemas"]["SpeciesCardDto"][];
             page: number;
             pageSize: number;
             total: number;
             totalPages: number;
+            /** @description Up to 3 published species with a similar name, when the search text (at least 3 characters) matches none. Otherwise empty. */
+            suggestions: components["schemas"]["SuggestionDto"][];
         };
         NameDto: {
             language: string;
@@ -1903,6 +1910,8 @@ export interface components {
         GroupFacetDto: {
             value: string;
             count: number;
+            /** @description Published species of the group whose headline category is CR, EN or VU (D-076) */
+            threatened: number;
             /** @description A published species of the group that has a photo. Photos at least 800 px wide first, then the species recorded in the most countries and seas (location-sensitive species count as none), then by name. Null when no species of the group has a photo. */
             example: components["schemas"]["GroupExampleDto"] | null;
         };
@@ -3074,7 +3083,7 @@ export interface operations {
     SpeciesController_list: {
         parameters: {
             query?: {
-                /** @description Search common names, scientific names and synonyms (prefix match per word) */
+                /** @description Search common names, scientific names and synonyms (prefix match per word; common names also by English stem, so plurals match) */
                 q?: string;
                 /** @description Animal group: mammal, bird, reptile, amphibian, fish, insect, arachnid, mollusc, crustacean, coral, other_invertebrate. Comma-separated; any of the values matches. */
                 group?: string;
@@ -3088,8 +3097,8 @@ export interface operations {
                 habitat?: string;
                 /** @description Population trend of the headline assessment. Comma-separated; any of the values matches. */
                 trend?: string;
-                /** @description name, status (most threatened first; DD, NE and unassessed last), reviewed (newest first) */
-                sort?: "name" | "status" | "reviewed";
+                /** @description name, status (most threatened first; DD, NE and unassessed last), reviewed (newest first), relevance (with q: exact names, then names starting with q, then the rest by name; without q: name) */
+                sort?: "name" | "status" | "reviewed" | "relevance";
                 page?: number;
                 pageSize?: number;
             };

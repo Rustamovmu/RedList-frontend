@@ -53,6 +53,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         kicker="Catalogue"
         title="Map"
         image={HEADER_IMAGE}
+        compact
         lead={
           <>
             <strong>Where the species in this catalogue live.</strong> When only the countries or seas are known, whole areas are shaded and labelled

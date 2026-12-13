@@ -29,6 +29,15 @@
   --color-status-dd: #5b6470;
   --color-status-ne: #ffffff;
 
+  /* The home page's threatened band (D-076), after the owner's reference. White text 5.1:1 on the band, 7.4:1 on a tile,
+     8.9:1 on a hovered tile; black on the button 12.9:1, the button against the band 3.1:1, the lime focus ring 4.5:1.
+     The silhouettes (public/silhouettes) are painted in alarm-ink. */
+  --color-alarm: #c83c2e;
+  --color-alarm-deep: #a0291e;
+  --color-alarm-deeper: #8c2219;
+  --color-alarm-ink: #4a140c;
+  --color-alarm-cta: #f6c27e;
+
   /* Self-hosted from npm (@fontsource-variable/plus-jakarta-sans), SIL Open Font License. The CSP allows fonts from 'self' only. */
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* The wordmark only (D-070): DM Serif Display via @fontsource/dm-serif-display, SIL Open Font License, self-hosted. */
@@ -41,10 +50,9 @@
 
 /*
  * shadcn-style colour names, mapped onto the palette above, for the vendored home components in components/ui. They were
- * added for the picture rail gallery (photo wall, D-063, since replaced by the filmstrip, D-067); the testimonial globe
- * (D-064) uses them now. Its classes (bg-card, text-muted-foreground, ring-ring…) and inline styles (var(--color-card)…)
- * read these, and it reads background and foreground to colour its sphere. The filmstrip reads only `border` from here;
- * its other colours are set on the home strip (SpeciesStrip). `static` because inline styles are not scanned, so the
+ * added for the picture rail gallery (photo wall, D-063; replaced by the filmstrip, D-067, removed in D-075); the
+ * testimonial globe (D-064) uses them now. Its classes (bg-card, text-muted-foreground, ring-ring…) and inline styles
+ * (var(--color-card)…) read these, and it reads background and foreground to colour its sphere. `static` because inline styles are not scanned, so the
  * variables must always be emitted. Our `muted` stays the muted TEXT grey; muted-foreground is the same grey as a
  * literal, so a section may repaint `--color-muted` (the globe's photo backing) without touching its text. The chart
  * colours are all lime: the site keeps one signal colour (D-034), and they carry no meaning here.

@@ -5,8 +5,7 @@ import { connection } from 'next/server';
 import { GroupTile } from '@/components/GroupTile';
 import { type GlobeEntry, SpeciesGlobe } from '@/components/home/SpeciesGlobe';
 import { SourceCards } from '@/components/home/SourceCards';
-import { SpeciesStrip } from '@/components/home/SpeciesStrip';
-import { AlertIcon, BranchIcon, GlobeIcon, GuideIcon } from '@/components/home/StatIcons';
+import { ThreatenedBand } from '@/components/home/ThreatenedBand';
 import { HeroCurve } from '@/components/shell/Curves';
 import { Chevron, GridIcon, SearchIcon } from '@/components/shell/Icons';
 import { SectionHead } from '@/components/SectionHead';
@@ -20,11 +19,13 @@ import { absolute, jsonLd, SITE_NAME } from '@/lib/site';
 
 /**
  * Home (PLAN §4), laid out like the owner's reference site (D-038): a photo hero with the promise and a search box,
- * the catalogue in numbers, then photo-led sections. Every number comes from the database and says "in this catalogue",
+ * the threatened band (D-076: how many species in this catalogue are threatened, overall and per animal group, after the
+ * owner's reference), then photo-led sections. Every number comes from the database and says "in this catalogue",
  * never a global total. Below the hero every photo is a catalogue image, captioned with the species it shows; photographers
  * and licences are listed on /credits, linked from the footer (D-055). The hero image is the owner's choice (DECISIONS D-041).
- * After the numbers come two full-screen sections the owner asked for: a photo strip (D-067, which replaced the photo
- * wall of D-063) and a globe (D-064). Then "How we source facts" shows its three rules, and then four threatened species, as pinned photo cards (D-068).
+ * Order (D-075): the hero and its search, the numbers, then the ways in (threatened species, animal groups, places),
+ * then the globe (D-064), "How we source facts" as three pinned photo cards (D-068), Compare and the help panel.
+ * The photo strip (D-067) was removed in D-075.
  */
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -41,43 +42,6 @@ const HERO_IMAGE = {
   src: '/hero/wild-faces.webp',
   alt: 'Close-ups of eight animal faces side by side: a lion, a bee, an orangutan, a spotted big cat, a gorilla, a cheetah, a fish and an owl.',
 };
-
-/**
- * Photos on the home photo strip (SpeciesStrip, D-067). The filmstrip reads best with 8 to 24 frames; 10 keeps each
- * thumbnail wide enough to recognise on a laptop, and about 2.6 rem wide on a 360 px phone.
- */
-const STRIP_SIZE = 10;
-
-/** The strip takes the threatened categories in turn, so neighbouring photos do not all read "Critically Endangered". */
-const STRIP_CATEGORIES = ['CR', 'EN', 'VU'] as const;
-
-/**
- * The strip's photos, taken after every other photo section so those keep their picks: threatened species whose photo
- * is not already on the page. Any photo shape will do, because the strip shows each one whole (D-039). Frame by frame,
- * the strip wants the next category in turn (of CR, EN and VU, those the pool has) and an animal group it does not have
- * yet, and gives up those wishes in that order when nothing matches. Photos that are not on a group tile come first.
- * Shown in the order picked, so neighbouring frames differ.
- */
-function stripPicks(pool: Card[], used: Set<string>, onTiles: Set<string>): Card[] {
-  const free = pool.filter((c) => c.image && !used.has(c.slug));
-  const ordered = [...free.filter((c) => !onTiles.has(c.slug)), ...free.filter((c) => onTiles.has(c.slug))];
-  const categories = STRIP_CATEGORIES.filter((cat) => ordered.some((c) => c.status?.category === cat));
-  const strip: Card[] = [];
-  for (let slot = 0; slot < STRIP_SIZE; slot++) {
-    const category = categories.length ? categories[slot % categories.length] : null;
-    const groups = new Set(strip.map((c) => c.displayGroup));
-    const left = ordered.filter((c) => !strip.includes(c));
-    const pick =
-      left.find((c) => c.status?.category === category && !groups.has(c.displayGroup)) ??
-      left.find((c) => !groups.has(c.displayGroup)) ??
-      left.find((c) => c.status?.category === category) ??
-      left[0];
-    if (!pick) break;
-    strip.push(pick);
-    used.add(pick.slug);
-  }
-  return strip;
-}
 
 /** Pins on the home globe (SpeciesGlobe, D-064). */
 const GLOBE_SIZE = 8;
@@ -114,29 +78,6 @@ function globePicks(pool: Card[], used: Set<string>, pins: Pin[]): GlobeEntry[] 
     }
   }
   return picked.sort((a, b) => a.pin.lng - b.pin.lng);
-}
-
-/** Species cards after the three rules in "How we source facts" (SourceCards, D-068). */
-const SOURCE_SPECIES = 4;
-
-/**
- * The source section's species cards, taken last so no other section changes its picks: threatened species whose photo
- * is not already on the page and that have a common name (the card's title is plain text, and a scientific name must
- * be set in italic). Each prefers an animal group the section does not show yet, then takes any.
- */
-function sourceSpeciesPicks(pool: Card[], used: Set<string>, shown: (Card | null)[]): Card[] {
-  const picked: Card[] = [];
-  const groups = new Set(shown.filter((c): c is Card => c !== null).map((c) => c.displayGroup));
-  for (const newGroup of [true, false]) {
-    for (const c of pool) {
-      if (picked.length >= SOURCE_SPECIES || !c.image || !c.commonName || used.has(c.slug)) continue;
-      if (newGroup && groups.has(c.displayGroup)) continue;
-      picked.push(c);
-      used.add(c.slug);
-      groups.add(c.displayGroup);
-    }
-  }
-  return picked;
 }
 
 /**
@@ -181,7 +122,6 @@ export default async function Home() {
   const placesPhoto = pick((c) => c.environments.includes('marine'));
   const sourcePhoto = pick((c) => c.displayGroup === 'bird');
   const comparePhoto = pick();
-  const strip = stripPicks(pool, used, onTiles);
   // The globe's candidates are the threatened species with a photo not yet on the page; the API says where each lives.
   const globeCandidates = pool.filter((c) => c.image && !used.has(c.slug)).map((c) => c.slug);
   const pins = globeCandidates.length
@@ -192,7 +132,6 @@ export default async function Home() {
   // animal group the cards do not show yet.
   const sourcePhotos = [sourcePhoto];
   for (let i = 1; i < 3; i++) sourcePhotos.push(pick((c) => !sourcePhotos.some((p) => p?.displayGroup === c.displayGroup)));
-  const sourceSpecies = sourceSpeciesPicks(pool, used, sourcePhotos);
 
   // schema.org WebSite with the site search, so search engines can offer a search box for the catalogue.
   const site = {
@@ -202,15 +141,6 @@ export default async function Home() {
     url: absolute('/'),
     potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: absolute('/species?q={search_term_string}') }, 'query-input': 'required name=search_term_string' },
   };
-
-  const stats = filters
-    ? [
-        { label: 'Species in this catalogue', value: filters.total, Icon: GuideIcon },
-        { label: 'Threatened (CR, EN or VU)', value: filters.threatened, Icon: AlertIcon },
-        { label: 'Countries, seas and oceans', value: regions.length, Icon: GlobeIcon },
-        { label: 'Animal groups', value: groups.length, Icon: BranchIcon },
-      ]
-    : [];
 
   return (
     <div className="flush-bottom">
@@ -264,29 +194,11 @@ export default async function Home() {
           </Link>
         </div>
 
-        <HeroCurve id="hero-curve" fill={filters ? 'var(--color-panel)' : 'var(--color-canvas)'} className="absolute inset-x-0 bottom-0 z-10 h-[var(--curve-h)] w-full" />
+        <HeroCurve id="hero-curve" fill={filters?.total ? 'var(--color-alarm)' : 'var(--color-canvas)'} className="absolute inset-x-0 bottom-0 z-10 h-[var(--curve-h)] w-full" />
       </section>
 
-      {/* ---------- the catalogue in numbers ---------- */}
-      {filters ? (
-        <section aria-labelledby="numbers-h" className="bg-panel">
-          <div className="wrap pt-12 pb-20 lg:pt-14 lg:pb-24">
-            <h2 id="numbers-h" className="sr-only">This catalogue in numbers</h2>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse items-center justify-end text-center">
-                  <dt className="mt-3 max-w-[22ch] text-balance text-[0.9375rem] font-semibold leading-snug text-fog sm:text-base">{s.label}</dt>
-                  <dd className="flex flex-col items-center">
-                    <s.Icon className="h-14 w-14 text-lime sm:h-16 sm:w-16" />
-                    <span className="figures mt-5 text-[clamp(2.5rem,4.6vw,3.5rem)] font-bold leading-none tracking-[-0.03em] text-white">{s.value}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-14 text-center text-sm text-muted">These count what this catalogue covers. They are not totals for the world.</p>
-          </div>
-        </section>
-      ) : null}
+      {/* ---------- threatened in this catalogue: a red band, overall and per animal group (D-076) ---------- */}
+      {filters ? <ThreatenedBand filters={filters} /> : null}
 
       {filters === null ? (
         <div className="wrap pt-16">
@@ -294,18 +206,9 @@ export default async function Home() {
         </div>
       ) : null}
 
-      {/* ---------- meet the animals: a full-screen photo strip of threatened species (D-067) ---------- */}
-      <SpeciesStrip cards={strip} allHref={THREATENED_HREF} />
-
-      {/* ---------- around the world: a full-screen globe of threatened species, one place each (D-064) ---------- */}
-      <SpeciesGlobe entries={globe} />
-
-      {/* ---------- how we source facts: the three rules as pinned photo cards (D-068) ---------- */}
-      <SourceCards photos={sourcePhotos} species={sourceSpecies} />
-
       {/* ---------- threatened species, as article cards ---------- */}
       {cards.length ? (
-        <section aria-labelledby="threatened" className="wrap pb-24 lg:pb-32">
+        <section aria-labelledby="threatened" className="wrap py-24 lg:py-32">
           <SectionHead id="threatened" title="Threatened species in this catalogue" aside={<Link href={THREATENED_HREF} className="more">See all threatened</Link>} />
           <ul className="mt-10 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((c, i) => (
@@ -333,36 +236,6 @@ export default async function Home() {
           </div>
         </section>
       ) : null}
-
-      {/* ---------- compare: a full-bleed photo banner ---------- */}
-      <section aria-labelledby="compare-h" className="relative isolate flex min-h-[32rem] items-end overflow-hidden bg-black lg:min-h-[38rem]">
-        {comparePhoto?.image ? (
-          <figure className="absolute inset-0 m-0 overflow-hidden">
-            {/* The whole animal on the right (top on phones); the text sits over the blurred fill. */}
-            <WholePhoto storageKey={comparePhoto.image.storageKey} alt={comparePhoto.image.altText} sizes="100vw" position="object-top lg:object-right" />
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.82),rgb(0_0_0/0.45)_50%,rgb(0_0_0/0.08))]" />
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.65),transparent_50%)]" />
-            <figcaption className="absolute inset-x-0 bottom-0 z-20">
-              <div className="wrap flex justify-end pb-5">
-                <p className="max-w-[52ch] text-right text-xs leading-relaxed text-fog">
-                  <Link href={`/species/${comparePhoto.slug}`} className="font-semibold text-white underline decoration-white/50 underline-offset-4 hover:text-lime hover:decoration-lime">
-                    {comparePhoto.commonName ?? <i>{comparePhoto.scientificName}</i>}
-                  </Link>
-                </p>
-              </div>
-            </figcaption>
-          </figure>
-        ) : (
-          <div aria-hidden className="grid-bg absolute inset-0" />
-        )}
-        <div className="wrap relative z-10 pt-24 pb-24 lg:pb-28">
-          <h2 id="compare-h" className="type-display max-w-[18ch] text-[clamp(2rem,4.2vw,3.5rem)] text-white">Compare up to three species, side by side</h2>
-          <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-fog sm:text-xl sm:leading-relaxed">
-            Status, population, habitats, diet and threats in one table. There is no overall score, and figures in different units are never combined.
-          </p>
-          <Link href="/compare" className="btn btn-primary go mt-8">Start comparing</Link>
-        </div>
-      </section>
 
       {/* ---------- where they live: text left, photo right ---------- */}
       {environments.length || places.length ? (
@@ -410,8 +283,44 @@ export default async function Home() {
         </section>
       ) : null}
 
+      {/* ---------- around the world: a full-screen globe of threatened species, one place each (D-064) ---------- */}
+      <SpeciesGlobe entries={globe} />
+
+      {/* ---------- how we source facts: the three rules as pinned photo cards (D-068) ---------- */}
+      <SourceCards photos={sourcePhotos} />
+
+      {/* ---------- compare: a full-bleed photo banner ---------- */}
+      <section aria-labelledby="compare-h" className="relative isolate flex min-h-[32rem] items-end overflow-hidden bg-black lg:min-h-[38rem]">
+        {comparePhoto?.image ? (
+          <figure className="absolute inset-0 m-0 overflow-hidden">
+            {/* The whole animal on the right (top on phones); the text sits over the blurred fill. */}
+            <WholePhoto storageKey={comparePhoto.image.storageKey} alt={comparePhoto.image.altText} sizes="100vw" position="object-top lg:object-right" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.82),rgb(0_0_0/0.45)_50%,rgb(0_0_0/0.08))]" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.65),transparent_50%)]" />
+            <figcaption className="absolute inset-x-0 bottom-0 z-20">
+              <div className="wrap flex justify-end pb-5">
+                <p className="max-w-[52ch] text-right text-xs leading-relaxed text-fog">
+                  <Link href={`/species/${comparePhoto.slug}`} className="font-semibold text-white underline decoration-white/50 underline-offset-4 hover:text-lime hover:decoration-lime">
+                    {comparePhoto.commonName ?? <i>{comparePhoto.scientificName}</i>}
+                  </Link>
+                </p>
+              </div>
+            </figcaption>
+          </figure>
+        ) : (
+          <div aria-hidden className="grid-bg absolute inset-0" />
+        )}
+        <div className="wrap relative z-10 pt-24 pb-24 lg:pb-28">
+          <h2 id="compare-h" className="type-display max-w-[18ch] text-[clamp(2rem,4.2vw,3.5rem)] text-white">Compare up to three species, side by side</h2>
+          <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-fog sm:text-xl sm:leading-relaxed">
+            Status, population, habitats, diet and threats in one table. There is no overall score, and figures in different units are never combined.
+          </p>
+          <Link href="/compare" className="btn btn-primary go mt-8">Start comparing</Link>
+        </div>
+      </section>
+
       {/* ---------- how to help: a lime panel whose photo has a curved edge ---------- */}
-      <section aria-labelledby="help-h" className="wrap pb-24 lg:pb-32">
+      <section aria-labelledby="help-h" className="wrap py-24 lg:py-32">
         <div className="on-lime relative isolate grid overflow-hidden bg-lime text-black lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
           <div className="relative z-10 px-6 py-12 sm:px-10 sm:py-14 lg:px-16 lg:py-20">
             <h2 id="help-h" className="type-display text-[clamp(1.875rem,3.2vw,2.75rem)]">Find a credible way to help</h2>
