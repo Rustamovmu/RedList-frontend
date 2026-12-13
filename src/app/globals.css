@@ -29,14 +29,15 @@
   --color-status-dd: #5b6470;
   --color-status-ne: #ffffff;
 
-  /* The home page's threatened band (D-076), after the owner's reference. White text 5.1:1 on the band, 7.4:1 on a tile,
-     8.9:1 on a hovered tile; black on the button 12.9:1, the button against the band 3.1:1, the lime focus ring 4.5:1.
-     The silhouettes (public/silhouettes) are painted in alarm-ink. */
-  --color-alarm: #c83c2e;
-  --color-alarm-deep: #a0291e;
-  --color-alarm-deeper: #8c2219;
-  --color-alarm-ink: #4a140c;
-  --color-alarm-cta: #f6c27e;
+  /* The home page's threatened band (D-076), navy at the owner's request (D-078): the band is the owner's colour, tiles
+     sit a step lighter, and the silhouettes (public/silhouettes, painted in band-ink) a step lighter again. White text
+     16.7:1 on the band, 14.1:1 on a tile, 11.8:1 on a hovered tile, 7.6:1 over a silhouette, 18.9:1 on the note. The
+     button is the site's lime (black text 18.5:1, 14.8:1 against the band). */
+  --color-band: #121e30;
+  --color-band-tile: #1b2c45;
+  --color-band-tile-hover: #233859;
+  --color-band-ink: #38557f;
+  --color-band-note: #0a111d;
 
   /* Self-hosted from npm (@fontsource-variable/plus-jakarta-sans), SIL Open Font License. The CSP allows fonts from 'self' only. */
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

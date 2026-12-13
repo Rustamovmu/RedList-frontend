@@ -20,11 +20,12 @@ export function share(part: number, whole: number): number {
 }
 
 /**
- * The home page's threatened band (D-076), laid out like the owner's reference: a red band with a large statement,
+ * The home page's threatened band (D-076), laid out like the owner's reference: a navy band (D-078) with a large statement,
  * one tile per animal group with the share of it that is threatened and a silhouette, then a call to help.
  * Every figure counts published species in this catalogue (GET /filters), never the world (PLAN §4). "Threatened" is
  * the headline assessment's category being CR, EN or VU, as the API counts it. Groups with no species are left out,
- * the largest group comes first, and tiles in the last row stretch to fill it.
+ * the largest group comes first, and tiles in the last row stretch to fill it. At most six tiles a row (D-079), so a
+ * tile has room for its text and its silhouette side by side.
  */
 export function ThreatenedBand({ filters }: { filters: Filters }) {
   if (filters.total === 0) return null;
@@ -32,7 +33,7 @@ export function ThreatenedBand({ filters }: { filters: Filters }) {
   // A response cached before the API counted per group has no `threatened` on its groups: show no tiles, never a guess.
   const perGroup = groups.length > 0 && groups.every((g) => Number.isInteger(g.threatened));
   return (
-    <section aria-labelledby="threatened-band-h" className="bg-alarm text-white">
+    <section aria-labelledby="threatened-band-h" className="bg-band text-white">
       <div className="wrap pt-8 pb-12 lg:pt-10 lg:pb-14">
         <h2 id="threatened-band-h" className="text-[clamp(2rem,4vw,3.5rem)] leading-[1.06] tracking-[-0.02em] text-balance">
           <span className="block font-bold">{filters.threatened} species</span>{' '}
@@ -58,7 +59,7 @@ export function ThreatenedBand({ filters }: { filters: Filters }) {
         <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6 lg:mt-8">
           <Link
             href="/support"
-            className="inline-flex min-h-12 shrink-0 items-center bg-alarm-cta px-6 text-base font-semibold text-black transition-colors duration-150 hover:bg-white sm:text-lg"
+            className="inline-flex min-h-12 shrink-0 items-center bg-lime px-6 text-base font-semibold text-black transition-colors duration-150 hover:bg-white sm:text-lg"
           >
             Take action
           </Link>
@@ -81,30 +82,34 @@ function GroupShare({ group: g }: { group: Group }) {
   const pct = share(g.threatened, g.count);
   const detail = `${g.threatened} of ${g.count} ${label.toLowerCase()} in this catalogue ${g.threatened === 1 ? 'is' : 'are'} threatened`;
   return (
-    <li className="flex grow basis-[calc(50%-1px)] sm:basis-[calc(100%/3-1px)] lg:basis-[calc(25%-1px)] xl:basis-[calc(100%/7-1px)]">
+    <li className="flex grow basis-[calc(50%-1px)] sm:basis-[calc(100%/3-1px)] lg:basis-[calc(25%-1px)] xl:basis-[calc(100%/6-1px)]">
       <Link
         href={`/species?group=${g.value}&${THREATENED_QUERY}`}
         aria-label={`${label} ${pct}%, ${detail}.`}
-        className="group relative isolate flex min-h-36 w-full flex-col justify-end overflow-hidden bg-alarm-deep px-4 py-4 transition-colors duration-150 hover:bg-alarm-deeper focus-visible:bg-alarm-deeper focus-visible:outline-offset-[-3px] sm:min-h-32 sm:flex-row sm:items-start sm:justify-start sm:px-5 sm:py-5"
+        className="group relative flex min-h-36 w-full flex-col gap-2 overflow-hidden bg-band-tile px-4 py-4 transition-colors duration-150 hover:bg-band-tile-hover focus-visible:bg-band-tile-hover focus-visible:outline-offset-[-3px] sm:min-h-32 sm:flex-row-reverse sm:gap-4 sm:px-5 sm:py-5"
       >
-        {/* Phones: top right, above the text. From sm: on the right, beside the text, which sits at the top so the note below never covers it. */}
-        {silhouette ? (
-          <Image
-            src={silhouette.src}
-            alt=""
-            width={silhouette.width}
-            height={silhouette.height}
-            unoptimized
-            className="pointer-events-none absolute top-4 right-3 -z-10 h-[42%] w-[60%] object-contain object-right-top sm:top-4 sm:right-4 sm:h-[calc(100%-3rem)] sm:w-[44%] sm:object-right xl:w-[40%]"
-          />
-        ) : null}
-        <span className="flex flex-col">
-          <span className="max-w-[11ch] text-[0.8125rem] font-medium uppercase leading-tight tracking-[0.02em] sm:text-sm">{label}</span>{' '}
-          <span className="mt-2 text-[2rem] font-bold leading-none tracking-[-0.02em] sm:text-[2.25rem] xl:text-[2rem]">{pct}%</span>
+        {/* The silhouette takes only the room the text leaves, so the two never overlap. Phones: above the text, on the
+            right. From sm: to the right of the text (row-reverse), which sits at the top so the note below never covers it. */}
+        <span className="relative min-h-0 min-w-0 flex-1">
+          {silhouette ? (
+            <Image
+              src={silhouette.src}
+              alt=""
+              width={silhouette.width}
+              height={silhouette.height}
+              unoptimized
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain object-right-top sm:object-right"
+            />
+          ) : null}
+        </span>
+        <span className="flex shrink-0 flex-col sm:self-start">
+          {/* At most 11ch, but never narrower than its longest word, so "invertebrates" stays inside the text column. */}
+          <span className="max-w-[11ch] min-w-min text-[0.8125rem] font-medium uppercase leading-tight tracking-[0.02em] sm:text-sm">{label}</span>{' '}
+          <span className="mt-2 text-[2rem] font-bold leading-none tracking-[-0.02em] lg:text-[2.25rem] xl:text-[2rem]">{pct}%</span>
         </span>
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-2 bottom-2 bg-[#2a0a06] px-2.5 py-1 text-xs leading-snug opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="pointer-events-none absolute inset-x-2 bottom-2 bg-band-note px-2.5 py-1 text-xs leading-snug opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
         >
           {detail}
         </span>

@@ -194,10 +194,10 @@ export default async function Home() {
           </Link>
         </div>
 
-        <HeroCurve id="hero-curve" fill={filters?.total ? 'var(--color-alarm)' : 'var(--color-canvas)'} className="absolute inset-x-0 bottom-0 z-10 h-[var(--curve-h)] w-full" />
+        <HeroCurve id="hero-curve" fill={filters?.total ? 'var(--color-band)' : 'var(--color-canvas)'} className="absolute inset-x-0 bottom-0 z-10 h-[var(--curve-h)] w-full" />
       </section>
 
-      {/* ---------- threatened in this catalogue: a red band, overall and per animal group (D-076) ---------- */}
+      {/* ---------- threatened in this catalogue: a navy band, overall and per animal group (D-076) ---------- */}
       {filters ? <ThreatenedBand filters={filters} /> : null}
 
       {filters === null ? (
