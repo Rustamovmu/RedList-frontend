@@ -3,6 +3,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { WholePhoto } from '@/components/WholePhoto';
 import type { components } from '@/contracts/api';
 import { ENVIRONMENT_LABEL, GROUP_LABEL } from '@/lib/labels';
+import { fillsFrame } from '@/lib/media';
 
 type Card = components['schemas']['SpeciesCardDto'];
 
@@ -20,10 +21,11 @@ function contextLine(c: Card): string {
  * cropped: WholePhoto), the status as the card's tag, the name, then a muted context line. Without an approved photo
  * the slot shows the neutral no-photo state. `eager` is for cards in the first visible row, whose photo is usually the Largest Contentful Paint.
  * The whole card is the link (the name's ::after covers it). The photo's credit is on /credits and the profile (D-055).
+ * With `fill` (the home page, D-087), a photo shaped for the 3:2 frame fills it instead; any other photo stays whole.
  */
 export function SpeciesCard({
-  card, headingLevel = 'h3', eager = false,
-}: { card: Card; headingLevel?: 'h2' | 'h3'; eager?: boolean }) {
+  card, headingLevel = 'h3', eager = false, fill = false,
+}: { card: Card; headingLevel?: 'h2' | 'h3'; eager?: boolean; fill?: boolean }) {
   const H = headingLevel;
   return (
     <article className="group relative flex h-full flex-col outline-offset-4 outline-lime focus-within:outline focus-within:outline-[3px]">
@@ -34,6 +36,7 @@ export function SpeciesCard({
             alt={card.image.altText}
             sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw"
             eager={eager}
+            fill={fill && fillsFrame(card.image, [3, 2])}
             className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         </div>

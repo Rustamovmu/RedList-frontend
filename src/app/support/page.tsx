@@ -32,7 +32,7 @@ export default async function SupportPage() {
       </PageHeader>
 
       <div className="wrap">
-        <section aria-labelledby="criteria-h" className="mt-16 grid gap-x-16 gap-y-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <section aria-labelledby="criteria-h" className="mt-12 grid gap-x-16 gap-y-8 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div>
             <h2 id="criteria-h" className="h-section">How we review a link</h2>
             <p className="mt-5 max-w-[40ch] text-[0.9375rem] leading-relaxed text-muted">
@@ -50,7 +50,7 @@ export default async function SupportPage() {
           </ol>
         </section>
 
-        <section aria-labelledby="orgs-h" className="mt-24 lg:mt-32">
+        <section aria-labelledby="orgs-h" className="mt-16 lg:mt-20">
           <SectionHead id="orgs-h" title="Organizations" rule />
           {directory === null ? (
             <p role="alert" className="notice-error mt-8">The directory could not be loaded. This is a problem on our side.</p>

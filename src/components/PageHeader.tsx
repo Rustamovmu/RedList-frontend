@@ -23,7 +23,7 @@ export function PageHeader({
   const band = !image ? '' : tall ? 'flex min-h-[max(34rem,80svh)] flex-col justify-end' : 'flex flex-col justify-end md:min-h-[max(24rem,44svh)]';
   const padding = compact
     ? 'pt-[calc(var(--nav-h)+2rem)] pb-10 md:pt-[calc(var(--nav-h)+2.5rem)] md:pb-12'
-    : 'pt-[calc(var(--nav-h)+3rem)] pb-14 md:pt-[calc(var(--nav-h)+4rem)] md:pb-20';
+    : 'pt-[calc(var(--nav-h)+3rem)] pb-12 md:pt-[calc(var(--nav-h)+4rem)] md:pb-16';
   return (
     // The band itself does not clip, so a search box's suggestions can drop down over the page below (D-074); only the
     // decoration layer does. z-10 keeps those suggestions above later positioned content, and under the main nav (z-30).

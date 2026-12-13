@@ -63,16 +63,22 @@ test('the Wildward logo, in the header or the footer, leads to the home hero, al
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
 
-test('the compare counter keeps clear of the logo, with no horizontal overflow (D-059)', async ({ page }) => {
+test('the compare counter keeps clear of the logo, with no horizontal overflow (D-059), also at 320px with the wide mark (D-082)', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('wildward:compare', JSON.stringify(['fictus-exemplaris', 'fictus-regionalis'])));
   await page.goto('/about');
   const counter = page.getByRole('banner').getByRole('link', { name: /Comparing\s+2 of 3/ });
-  await expect(counter).toBeVisible();
-  const [logo, count] = await Promise.all([page.getByRole('banner').getByRole('link', { name: 'Wildward' }).boundingBox(), counter.boundingBox()]);
-  expect(logo).not.toBeNull();
-  expect(count).not.toBeNull();
-  expect(count!.x - (logo!.x + logo!.width)).toBeGreaterThanOrEqual(12);
-  await expectNoHorizontalOverflow(page);
+  const expectClear = async () => {
+    await expect(counter).toBeVisible();
+    const [logo, count] = await Promise.all([page.getByRole('banner').getByRole('link', { name: 'Wildward' }).boundingBox(), counter.boundingBox()]);
+    expect(logo).not.toBeNull();
+    expect(count).not.toBeNull();
+    expect(count!.x - (logo!.x + logo!.width)).toBeGreaterThanOrEqual(12);
+    await expectNoHorizontalOverflow(page);
+  };
+  await expectClear();
+  // Below 340px the logo steps down a size (D-066); the three-tile mark is wider than the old ring, so check there too.
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expectClear();
 });
 
 test('the home page leads with the ways in: threatened species and animal groups before the showcase sections (D-075)', async ({ page }) => {
@@ -87,6 +93,85 @@ test('the home page leads with the ways in: threatened species and animal groups
   // "How we source facts" holds its three rules and no species cards.
   const how = page.locator('section[aria-labelledby="how"]');
   await expect(how.getByRole('heading', { level: 3 })).toHaveText(['Sourced', 'Measured', 'Reviewed']);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('animal groups are at most six rounded 3:2 cards named by the group alone, photos filling them; focus shows the arrow (D-083, D-086)', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('section[aria-labelledby="by-group"]');
+  const cards = section.getByRole('listitem');
+  expect(await cards.count()).toBeGreaterThan(0);
+  expect(await cards.count()).toBeLessThanOrEqual(6);
+  const mammals = section.getByRole('link', { name: 'Mammals', exact: true });
+  await expect(mammals).toHaveAttribute('href', '/species?group=mammal');
+  // No counts, no "See species", no caption naming the pictured species.
+  await expect(section.getByRole('list')).not.toContainText(/species|\d/i);
+  expect(await mammals.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).not.toBe('0px');
+  // Every card is 3:2, phones included, and a photo shaped for it fills it edge to edge: one image, no blurred copy
+  // (D-086). The fixture photo is 1600 × 1000, so the reptile card has one.
+  const frames = await cards.getByRole('link').evaluateAll((links) =>
+    links.map((a) => {
+      const box = a.getBoundingClientRect();
+      const imgs = [...a.querySelectorAll('img')];
+      const img = imgs[0]?.getBoundingClientRect();
+      return {
+        ratio: box.width / box.height,
+        imgs: imgs.length,
+        cover: imgs.length === 1 && getComputedStyle(imgs[0]).objectFit === 'cover',
+        fills: Boolean(img) && Math.abs(img!.width - box.width) < 1 && Math.abs(img!.height - box.height) < 1,
+      };
+    }),
+  );
+  for (const f of frames) expect(f.ratio).toBeCloseTo(1.5, 1);
+  const pictured = frames.filter((f) => f.imgs > 0);
+  expect(pictured.length).toBeGreaterThan(0);
+  for (const f of pictured) expect(f).toMatchObject({ imgs: 1, cover: true, fills: true });
+  // The white arrow is hidden at rest and appears on keyboard focus.
+  const arrow = mammals.locator('svg').locator('..');
+  const opacity = () => arrow.evaluate((el) => getComputedStyle(el).opacity);
+  await expect.poll(opacity).toBe('0');
+  await page.keyboard.press('Shift');
+  await mammals.focus();
+  await expect.poll(opacity).toBe('1');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('the threatened species cards on the home page take photos shaped for the card and fill it, with no blurred sides (D-087)', async ({ page }) => {
+  await page.goto('/');
+  // The fixture photo is 1600 × 1000 (8:5), close enough to the 3:2 frame to fill it.
+  const frames = await page.locator('section[aria-labelledby="threatened"] article').evaluateAll((articles) =>
+    articles
+      .map((a) => a.firstElementChild as HTMLElement)
+      .filter((frame) => frame.querySelector('img'))
+      .map((frame) => {
+        const box = frame.getBoundingClientRect();
+        const imgs = [...frame.querySelectorAll('img')];
+        const img = imgs[0].getBoundingClientRect();
+        return {
+          imgs: imgs.length,
+          cover: getComputedStyle(imgs[0]).objectFit === 'cover',
+          fills: Math.abs(img.width - box.width) < 1 && Math.abs(img.height - box.height) < 1,
+        };
+      }),
+  );
+  expect(frames.length).toBeGreaterThan(0);
+  for (const f of frames) expect(f).toEqual({ imgs: 1, cover: true, fills: true });
+});
+
+test('Compare is one rounded card: the photo beside the text on a desktop, above it on a phone (D-085)', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const section = page.locator('section[aria-labelledby="compare-h"]');
+  const card = section.locator('> div');
+  expect(await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).not.toBe('0px');
+  await expect(section.getByRole('link', { name: 'Start comparing' })).toHaveAttribute('href', '/compare');
+  const photo = section.locator('figure');
+  if (await photo.count()) {
+    // The photo is captioned with its species, inside the card.
+    await expect(photo.locator('figcaption').getByRole('link')).toHaveAttribute('href', /^\/species\//);
+    const [p, h] = await Promise.all([photo.boundingBox(), section.getByRole('heading', { level: 2 }).boundingBox()]);
+    if (testInfo.project.name === 'desktop') expect(p!.x + p!.width).toBeLessThanOrEqual(h!.x);
+    else expect(p!.y + p!.height).toBeLessThanOrEqual(h!.y);
+  }
   await expectNoHorizontalOverflow(page);
 });
 

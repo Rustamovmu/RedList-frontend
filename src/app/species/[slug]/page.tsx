@@ -187,7 +187,7 @@ export default async function SpeciesPage({ params }: Params) {
         </div>
       </header>
 
-      <div className="wrap mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 md:mt-20 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-x-24">
+      <div className="wrap mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 md:mt-14 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-x-24">
         {/* ---------- in-page navigation: a sticky side list, or a sticky scrolling bar on small screens ---------- */}
         <nav aria-label="On this page" className="sticky top-[var(--nav-h)] z-20 -mx-5 border-y border-rule bg-black px-5 md:top-[calc(var(--nav-h)+2rem)] md:mx-0 md:self-start md:border-0 md:bg-transparent md:px-0">
           <ol className="flex gap-x-5 overflow-x-auto whitespace-nowrap md:block md:space-y-0 md:whitespace-normal">
@@ -202,7 +202,7 @@ export default async function SpeciesPage({ params }: Params) {
           </ol>
         </nav>
 
-        <div className="min-w-0 space-y-24 pt-12 md:pt-0">
+        <div className="min-w-0 space-y-16 pt-10 md:pt-0">
           {/* 1 ---------- What is it? ---------- */}
           <Section n={1} id="what" title="What is it?">
             {p.overview ? (
@@ -528,8 +528,8 @@ export default async function SpeciesPage({ params }: Params) {
       </div>
 
       {p.related.length ? (
-        <section aria-labelledby="related-h" className="mt-28 border-t border-rule bg-panel">
-          <div className="wrap py-20 lg:py-24">
+        <section aria-labelledby="related-h" className="mt-20 border-t border-rule bg-panel">
+          <div className="wrap section-y">
             <SectionHead id="related-h" title="Related species" />
             <p className="mt-4 text-muted">Chosen because they share an animal group, threats or places.</p>
             <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">

@@ -150,6 +150,11 @@
   .wrap-wide {
     @apply mx-auto w-full max-w-[120rem] px-5 sm:px-8;
   }
+  /* Vertical rhythm (D-088): the top and bottom padding of a full-width page section. Two sections in a row are twice
+     this apart: 6rem, 8rem from lg (was 12rem and 16rem). */
+  .section-y {
+    @apply py-12 lg:py-16;
+  }
 
   /* ---------- type (D-054) ----------
      Display sizes step up from section (h-section) to page (h-page) to hero (h-hero), bold (700) and tightly set.

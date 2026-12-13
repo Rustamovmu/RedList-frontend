@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { CardsParallax, type iCardItem } from '@/components/ui/scroll-cards';
 import { WholePhoto } from '@/components/WholePhoto';
 import type { components } from '@/contracts/api';
+import { fillsFrame } from '@/lib/media';
 import { SITE_NAME } from '@/lib/site';
 
 type Card = components['schemas']['SpeciesCardDto'];
@@ -16,9 +17,13 @@ const RULES = [
 /** The card is at most 68.75 rem (1100 px) wide, and narrower than the screen below that. */
 const SIZES = '(min-width: 1152px) 1100px, 100vw';
 
+/**
+ * A photo shaped for the 3:2 card fills it (D-087). On phones the card is taller than wide, so the same photo is
+ * trimmed at the sides there: it is a dimmed background behind the rule's text.
+ */
 function photoOf(card: Card | null) {
   const image = card?.image;
-  return image ? <WholePhoto storageKey={image.storageKey} alt={image.altText} sizes={SIZES} /> : undefined;
+  return image ? <WholePhoto storageKey={image.storageKey} alt={image.altText} sizes={SIZES} fill={fillsFrame(image, [3, 2])} /> : undefined;
 }
 
 function captionOf(card: Card | null) {
@@ -33,8 +38,8 @@ function captionOf(card: Card | null) {
 /**
  * "How we source facts" on the home page (DECISIONS D-068): the section's three rules, as the scroll cards kit's photo
  * cards. (The four species cards that followed them were removed in D-075: they were not about sourcing.) Each card stays pinned below the navigation while the next
- * slides up over it. Each card has a catalogue photo shown whole with a blurred fill (WholePhoto, D-039) under a
- * scrim, with the species named at its foot like every other photo on the page (credits on /credits, D-055). A rule
+ * slides up over it. Each card has a catalogue photo under a scrim: one shaped for the card fills it (D-087); any other
+ * is shown whole with a blurred fill (WholePhoto, D-039); with the species named at its foot like every other photo on the page (credits on /credits, D-055). A rule
  * card without a photo keeps the navy panel. Pure scroll, so nothing moves by itself. The section renders on the server, and the photos load lazily.
  */
 export function SourceCards({ photos }: { photos: (Card | null)[] }) {
@@ -56,7 +61,7 @@ export function SourceCards({ photos }: { photos: (Card | null)[] }) {
   ];
 
   return (
-    <section aria-labelledby="how" className="pt-24 pb-24 lg:pt-32 lg:pb-32">
+    <section aria-labelledby="how" className="section-y">
       <div className="wrap text-center">
         <h2 id="how" className="h-section">How we source facts</h2>
         <p className="mx-auto mt-6 max-w-[54ch] text-lg leading-relaxed text-muted">

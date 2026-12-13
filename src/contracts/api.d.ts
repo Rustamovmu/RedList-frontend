@@ -1912,7 +1912,7 @@ export interface components {
             count: number;
             /** @description Published species of the group whose headline category is CR, EN or VU (D-076) */
             threatened: number;
-            /** @description A published species of the group that has a photo. Photos at least 800 px wide first, then the species recorded in the most countries and seas (location-sensitive species count as none), then by name. Null when no species of the group has a photo. */
+            /** @description A published species of the group that has a photo. Photos shaped close to 3:2 (between 11:8 and 13:8) first, so a 3:2 card can be filled with little cropping, then photos at least 800 px wide, then the species recorded in the most countries and seas (location-sensitive species count as none), then by name. Null when no species of the group has a photo. */
             example: components["schemas"]["GroupExampleDto"] | null;
         };
         RegionFacetDto: {

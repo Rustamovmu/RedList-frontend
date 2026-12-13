@@ -76,7 +76,7 @@ export default async function CreditsPage() {
 
         {/* The animals on the home page's threatened band (D-081): photographs with their backgrounds removed. Static
             files in /public, not catalogue media, so they are credited here from src/lib/band-animals.ts. */}
-        <section aria-labelledby="band-animals-h" className="mt-20 md:mt-24">
+        <section aria-labelledby="band-animals-h" className="mt-16">
           <h2 id="band-animals-h" className="h-section">Animals on the home page</h2>
           <p className="mt-4 max-w-[60ch] text-muted">
             The animals in the home page&rsquo;s &ldquo;threatened&rdquo; band are photographs from Wikimedia Commons. We removed their backgrounds and

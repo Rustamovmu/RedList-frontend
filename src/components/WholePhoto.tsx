@@ -11,9 +11,12 @@ import { mediaSrc } from '@/lib/media';
  *
  * The parent sets the frame: it must be positioned, have a size (an aspect-ratio box or `absolute inset-0`) and clip
  * its overflow, because the blurred copy is scaled up so its soft edges stay outside the frame.
+ *
+ * `fill` is for a photo the caller has checked is shaped for the frame (`fillsFrame`, D-087): it then fills the frame
+ * edge to edge, trimming a little at two edges, as one image without the blurred copy.
  */
 export function WholePhoto({
-  storageKey, alt, sizes, priority = false, eager = false, position = 'object-center', className = '',
+  storageKey, alt, sizes, priority = false, eager = false, position = 'object-center', fill = false, className = '',
 }: {
   storageKey: string;
   alt: string;
@@ -24,11 +27,16 @@ export function WholePhoto({
   eager?: boolean;
   /** Where the whole photo sits when it does not fill the frame, e.g. `object-right`. */
   position?: string;
+  /** The photo is shaped for the frame (`fillsFrame`): fill it, centred, without the blurred copy. */
+  fill?: boolean;
   /** Extra classes for the sharp layer, e.g. a hover zoom. */
   className?: string;
 }) {
   const src = mediaSrc(storageKey);
   const loading = priority || eager ? 'eager' : 'lazy';
+  if (fill) {
+    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} loading={priority ? undefined : loading} className={`object-cover object-center ${className}`} />;
+  }
   return (
     <>
       <Image

@@ -27,6 +27,15 @@ export function Chevron({ className = '' }: { className?: string }) {
   return <span aria-hidden className={`inline-block h-2 w-2 shrink-0 rotate-45 border-t-2 border-r-2 border-current ${className}`} />;
 }
 
+/** A right-pointing arrow, for the home page's group cards (D-083). */
+export function ArrowIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
+    </svg>
+  );
+}
+
 /** A head and shoulders: "your account". */
 export function PersonIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (

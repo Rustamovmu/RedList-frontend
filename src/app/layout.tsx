@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="flex-1 pb-24 [&:has(>.flush-bottom)]:pb-0">
+        <main id="main" className="flex-1 pb-16 [&:has(>.flush-bottom)]:pb-0">
           {children}
         </main>
         <SiteFooter />

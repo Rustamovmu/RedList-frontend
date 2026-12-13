@@ -86,7 +86,7 @@ export function SpeciesGlobe({ entries }: { entries: GlobeEntry[] }) {
     <section
       ref={sectionRef}
       aria-labelledby="globe-h"
-      className="relative isolate flex min-h-[calc(100svh-var(--nav-h))] flex-col justify-center overflow-hidden py-16 lg:py-20"
+      className="relative isolate flex min-h-[calc(100svh-var(--nav-h))] flex-col justify-center overflow-hidden section-y"
     >
       <div className="wrap text-center">
         <h2 id="globe-h" className="h-section">Around the world</h2>

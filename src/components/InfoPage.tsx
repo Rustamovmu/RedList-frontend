@@ -18,7 +18,7 @@ export function InfoPage({
         {summary ? <div className="mt-8 max-w-[68ch]">{summary}</div> : null}
       </PageHeader>
 
-      <div className="wrap mt-14 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 md:mt-20 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-x-24">
+      <div className="wrap mt-12 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 md:mt-14 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-x-24">
         <nav aria-labelledby="toc-h" className="md:sticky md:top-[calc(var(--nav-h)+2rem)] md:self-start">
           <p id="toc-h" className="label">On this page</p>
           <ol className="mt-3 border-t border-rule">
@@ -32,10 +32,10 @@ export function InfoPage({
             ))}
           </ol>
         </nav>
-        <div className="min-w-0 space-y-20">{sections.map((s, i) => cloneElement(s, { n: i + 1 }))}</div>
+        <div className="min-w-0 space-y-16">{sections.map((s, i) => cloneElement(s, { n: i + 1 }))}</div>
       </div>
 
-      <p className="wrap meta mt-24">
+      <p className="wrap meta mt-16">
         <span className="block border-t border-rule pt-4">Last updated {updated}.</span>
       </p>
     </article>
