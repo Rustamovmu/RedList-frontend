@@ -30,7 +30,7 @@
   --color-status-ne: #ffffff;
 
   /* The home page's threatened band (D-076), navy at the owner's request (D-078): the band is the owner's colour, tiles
-     sit a step lighter, and the silhouettes (public/silhouettes, painted in band-ink) a step lighter again. White text
+     sit a step lighter, and the silhouettes (the band animals' outlines, D-081, painted in band-ink) a step lighter again. White text
      16.7:1 on the band, 14.1:1 on a tile, 11.8:1 on a hovered tile, 7.6:1 over a silhouette, 18.9:1 on the note. The
      button is the site's lime (black text 18.5:1, 14.8:1 against the band). */
   --color-band: #121e30;

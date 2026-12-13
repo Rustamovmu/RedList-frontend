@@ -4,9 +4,9 @@ import { connection } from 'next/server';
 import { PageHeader } from '@/components/PageHeader';
 import type { components } from '@/contracts/api';
 import { apiGet } from '@/lib/api';
+import { BAND_ANIMALS } from '@/lib/band-animals';
 import { GROUP_PLURAL } from '@/lib/labels';
 import { licenceUrl } from '@/lib/media';
-import { SILHOUETTES } from '@/lib/silhouettes';
 
 export const metadata: Metadata = {
   title: 'Photo credits',
@@ -74,26 +74,33 @@ export default async function CreditsPage() {
           </ul>
         )}
 
-        {/* The animal silhouettes on the home page's threatened band (D-076). Public domain, so no credit is required;
-            the artists are named anyway. Static: they are files in /public, not catalogue media. */}
-        <section aria-labelledby="silhouettes-h" className="mt-20 md:mt-24">
-          <h2 id="silhouettes-h" className="h-section">Silhouettes</h2>
+        {/* The animals on the home page's threatened band (D-081): photographs with their backgrounds removed. Static
+            files in /public, not catalogue media, so they are credited here from src/lib/band-animals.ts. */}
+        <section aria-labelledby="band-animals-h" className="mt-20 md:mt-24">
+          <h2 id="band-animals-h" className="h-section">Animals on the home page</h2>
           <p className="mt-4 max-w-[60ch] text-muted">
-            The animal silhouettes on the home page come from PhyloPic and are in the public domain. Each one shows a member of its group, not every species in it.
+            The animals in the home page&rsquo;s &ldquo;threatened&rdquo; band are photographs from Wikimedia Commons. We removed their backgrounds and
+            made them smaller, and their outlines are the silhouettes you see before you point at one. Cut-outs of CC BY-SA photographs are shared under the
+            same licence. Each one shows a member of its group, not every species in it.
           </p>
           <ul className="mt-8 border-t border-rule">
-            {Object.entries(SILHOUETTES).map(([group, s]) => (
+            {Object.entries(BAND_ANIMALS).map(([group, a]) => (
               <li key={group} className="grid gap-x-8 gap-y-1 border-b border-rule py-5 md:grid-cols-[minmax(0,18rem)_1fr]">
                 <p className="text-lg font-semibold text-white">
-                  {GROUP_PLURAL[group as keyof typeof GROUP_PLURAL]}
-                  <span className="mt-0.5 block text-[0.9375rem] font-normal italic text-fog">{s.taxon}</span>
+                  {GROUP_PLURAL[group as keyof typeof GROUP_PLURAL]}: {a.name}
+                  <span className="mt-0.5 block text-[0.9375rem] font-normal italic text-fog">{a.taxon}</span>
                 </p>
                 <p className="min-w-0 break-words text-[0.9375rem] text-fog">
-                  {s.artist}
+                  {a.author}
                   {' · '}
-                  <a href={s.licenceUrl} rel="noopener noreferrer license" className="text-lime underline underline-offset-2">{s.licence}</a>
+                  {a.licenceUrl ? (
+                    <a href={a.licenceUrl} rel="noopener noreferrer license" className="text-lime underline underline-offset-2">{a.licence}</a>
+                  ) : (
+                    a.licence
+                  )}
                   {' · '}
-                  <a href={s.source} rel="noopener noreferrer" className="text-lime underline underline-offset-2">Source</a>
+                  <a href={a.source} rel="noopener noreferrer" className="text-lime underline underline-offset-2">Source</a>
+                  {' · Background removed, resized'}
                 </p>
               </li>
             ))}

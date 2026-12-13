@@ -103,16 +103,36 @@ test('the home page says how many species in this catalogue are threatened, over
   await expect(mammals).toHaveAttribute('href', '/species?group=mammal&category=CR&category=EN&category=VU&sort=status');
   // The bird is VU only in a regional assessment; its headline (global) category is LC.
   await expect(band.getByRole('link', { name: 'Birds 0%, 0 of 1 birds in this catalogue are threatened.' })).toBeVisible();
-  // The silhouettes are decorative and served from our own domain.
-  await expect(band.locator('img[alt=""][src="/silhouettes/mammal.svg"]')).toHaveCount(1);
+  // D-081: each silhouette is the outline of a cut-out photograph, served from our own domain; on hover or focus the
+  // photograph builds up inside it from the bottom and the tile names the species. Keyboard focus works in both
+  // projects (the 360 px one is a touch device, without hover).
+  const reptiles = band.getByRole('link', { name: 'Reptiles 100%, 1 of 1 reptiles in this catalogue is threatened. Pictured: Komodo dragon.' });
+  const outline = reptiles.locator('span[aria-hidden].bg-band-ink');
+  const photo = reptiles.locator('img[alt=""][src="/band-animals/reptile.webp"]');
+  const caption = reptiles.locator('span[aria-hidden]', { hasText: 'Komodo dragon' });
+  await expect(outline).toHaveCSS('mask-image', /\/band-animals\/reptile\.webp/);
+  await expect(photo).toHaveCSS('clip-path', 'inset(100% 0px 0px)');
+  await expect(caption).toHaveCSS('opacity', '0');
+  await reptiles.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(reptiles).toBeFocused();
+  await expect(photo).toHaveCSS('clip-path', 'inset(0px)');
+  await expect(caption).toHaveCSS('opacity', '1');
+  await expect(outline).toHaveCSS('opacity', '0');
+  // The outline and the photograph share one box with the file's own shape, so the photo fills the outline exactly.
+  const [o, p] = await Promise.all([outline.boundingBox(), photo.boundingBox()]);
+  expect(o && p && [o.x, o.y, o.width, o.height]).toEqual(p && [p.x, p.y, p.width, p.height]);
+  expect(p && Math.abs(p.width / p.height - 640 / 151)).toBeLessThan(0.03);
   await expect(band.getByRole('link', { name: 'Take action' })).toHaveAttribute('href', '/support');
   await expectNoHorizontalOverflow(page);
 
-  // The silhouettes' artists and licences are listed on /credits.
+  // The photographers, licences and sources of the band's animals are listed on /credits, with the change made.
   await page.goto('/credits');
-  const silhouettes = page.locator('section[aria-labelledby="silhouettes-h"]');
-  await expect(silhouettes.getByRole('listitem')).toHaveCount(11);
-  await expect(silhouettes.getByRole('listitem').filter({ hasText: 'Varanus komodoensis' })).toContainText('Steven Traver · CC0 1.0 · Source');
+  const animals = page.locator('section[aria-labelledby="band-animals-h"]');
+  await expect(animals.getByRole('listitem')).toHaveCount(11);
+  await expect(animals.getByRole('listitem').filter({ hasText: 'Varanus komodoensis' })).toContainText('Midori · CC BY-SA 3.0 · Source · Background removed, resized');
+  await expect(animals.getByRole('link', { name: 'CC BY-SA 3.0' }).first()).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/3.0/');
 });
 
 test('Explore, Map and Compare show their tool in the first screen, under a compact picture header (D-073)', async ({ page }, testInfo) => {
