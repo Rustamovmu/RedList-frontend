@@ -2,8 +2,12 @@ import type { MetadataRoute } from 'next';
 import { apiGet } from '@/lib/api';
 import { absolute } from '@/lib/site';
 
-/** Regenerated hourly at most; also revalidated with the catalogue tag when something is published. */
-export const revalidate = 3600;
+/**
+ * Rendered per request, like every page (D-091). Built ahead, it was generated while the image was built, when the
+ * API is unreachable, so each new container served a sitemap without species for up to an hour. The API read below
+ * still goes through the data cache: tagged `catalogue` (revalidated on publish), with the hourly backstop (D-071).
+ */
+export const dynamic = 'force-dynamic';
 
 const STATIC = ['/', '/species', '/map', '/support', '/sources', '/credits', '/about', '/methodology', '/privacy', '/terms'];
 

@@ -257,7 +257,12 @@ test('the photo credits page gives each photo its creator, licence deed and spec
 });
 
 test('sitemap.xml lists published species and regions only; robots.txt keeps staff and API out', async ({ request }) => {
-  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const res = await request.get('/sitemap.xml');
+  // Rendered per request (D-091). Prerendered, it is built while a production image is built, when the API is
+  // unreachable, and each new container served it without species for up to an hour. Here the API runs during
+  // the build, so only this header shows the difference.
+  expect(res.headers()['x-nextjs-cache']).toBeUndefined();
+  const sitemap = await res.text();
   expect(sitemap).toContain('/species/fictus-captivus</loc>');
   expect(sitemap).toContain('/methodology</loc>');
   expect(sitemap).toContain('/credits</loc>');
