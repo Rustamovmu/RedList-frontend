@@ -1519,5 +1519,3 @@ export function TestimonialGlobe({
     </section>
   );
 }
-
-export default TestimonialGlobe;

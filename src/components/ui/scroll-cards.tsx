@@ -26,17 +26,8 @@ interface iCardItem {
 }
 
 interface iCardProps extends Omit<iCardItem, "src" | "link" | "tag"> {
-	i: number;
 	src?: string;
 }
-
-// Constants
-const TOP_VALUES: Record<number, string> = {
-	1: "1/2",
-	2: "1/2",
-	3: "1/2",
-	4: "1/2",
-};
 
 // Components
 const Card: FC<iCardProps> = ({
@@ -44,7 +35,6 @@ const Card: FC<iCardProps> = ({
 	description,
 	color,
 	textColor,
-	i,
 	src,
 	media,
 	caption,
@@ -125,7 +115,7 @@ const CardsParallax: FC<iCardSlideProps> = ({items}) => {
 	return (
 		<div className="min-h-screen">
 			{items.map((project, i) => {
-				return <Card key={`p_${i}`} {...project} i={i} />;
+				return <Card key={`p_${i}`} {...project} />;
 			})}
 		</div>
 	);

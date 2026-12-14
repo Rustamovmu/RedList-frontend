@@ -16,8 +16,5 @@ export const IUCN_LABEL: Record<IucnCategory, string> = {
   NE: 'Not Evaluated',
 };
 
-/** Threatened = CR, EN, VU (the IUCN definition). */
-export const isThreatened = (c: IucnCategory) => c === 'CR' || c === 'EN' || c === 'VU';
-
 // Keeps this file tied to the generated contract so a renamed schema fails typecheck.
 export type _ContractAnchor = components['schemas'];
