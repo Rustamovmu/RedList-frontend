@@ -79,9 +79,10 @@ export default async function CreditsPage() {
         <section aria-labelledby="band-animals-h" className="mt-16">
           <h2 id="band-animals-h" className="h-section">Animals on the home page</h2>
           <p className="mt-4 max-w-[60ch] text-muted">
-            The animals in the home page&rsquo;s &ldquo;threatened&rdquo; band are photographs from Wikimedia Commons. We removed their backgrounds and
-            made them smaller, and their outlines are the silhouettes you see before you point at one. Cut-outs of CC BY-SA photographs are shared under the
-            same licence. Each one shows a member of its group, not every species in it.
+            The animals in the home page&rsquo;s &ldquo;threatened&rdquo; band are photographs. We removed their backgrounds and made them smaller, and their
+            outlines are the silhouettes you see before you point at one. Most are from Wikimedia Commons, and cut-outs of CC BY-SA photographs are shared
+            under the same licence. The others were supplied by the site&rsquo;s owner, and their author, licence and source are not recorded. Each one
+            shows a member of its group, not every species in it.
           </p>
           <ul className="mt-8 border-t border-rule">
             {Object.entries(BAND_ANIMALS).map(([group, a]) => (
@@ -91,15 +92,22 @@ export default async function CreditsPage() {
                   <span className="mt-0.5 block text-[0.9375rem] font-normal italic text-fog">{a.taxon}</span>
                 </p>
                 <p className="min-w-0 break-words text-[0.9375rem] text-fog">
-                  {a.author}
-                  {' · '}
-                  {a.licenceUrl ? (
-                    <a href={a.licenceUrl} rel="noopener noreferrer license" className="text-lime underline underline-offset-2">{a.licence}</a>
+                  {'supplied' in a ? (
+                    // D-090: nothing is known about this photograph's author, licence or source, so the line says so.
+                    'Supplied by the site’s owner · Author, licence and source not recorded'
                   ) : (
-                    a.licence
+                    <>
+                      {a.author}
+                      {' · '}
+                      {a.licenceUrl ? (
+                        <a href={a.licenceUrl} rel="noopener noreferrer license" className="text-lime underline underline-offset-2">{a.licence}</a>
+                      ) : (
+                        a.licence
+                      )}
+                      {' · '}
+                      <a href={a.source} rel="noopener noreferrer" className="text-lime underline underline-offset-2">Source</a>
+                    </>
                   )}
-                  {' · '}
-                  <a href={a.source} rel="noopener noreferrer" className="text-lime underline underline-offset-2">Source</a>
                   {' · Background removed, resized'}
                 </p>
               </li>

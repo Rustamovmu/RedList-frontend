@@ -217,6 +217,10 @@ test('the home page says how many species in this catalogue are threatened, over
   const animals = page.locator('section[aria-labelledby="band-animals-h"]');
   await expect(animals.getByRole('listitem')).toHaveCount(11);
   await expect(animals.getByRole('listitem').filter({ hasText: 'Varanus komodoensis' })).toContainText('Midori · CC BY-SA 3.0 · Source · Background removed, resized');
+  // An owner-supplied photo (D-090) says that its author, licence and source are not recorded, and links nowhere.
+  const eagle = animals.getByRole('listitem').filter({ hasText: 'Haliaeetus leucocephalus' });
+  await expect(eagle).toContainText('Supplied by the site’s owner · Author, licence and source not recorded · Background removed, resized');
+  await expect(eagle.getByRole('link')).toHaveCount(0);
   await expect(animals.getByRole('link', { name: 'CC BY-SA 3.0' }).first()).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/3.0/');
 });
 
