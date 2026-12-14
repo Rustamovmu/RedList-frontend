@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { InfoPage, InfoSection } from '@/components/InfoPage';
+import { PLAIN_HTTP } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy',
@@ -19,7 +20,7 @@ export default function PrivacyPage() {
           You can use all of Wildward <strong>without an account</strong>, and <strong>we do not track you</strong>.
         </>
       }
-      updated="25 November 2026"
+      updated="14 December 2026"
       summary={
         <p className="notice bg-black/40 text-[0.9375rem] font-semibold leading-relaxed text-white">
           In short: accounts are optional · no tracking cookies · no analytics · your location never leaves your browser
@@ -31,11 +32,17 @@ export default function PrivacyPage() {
           <li>No newsletter. An account is optional: without one, everything on the site works the same.</li>
           <li>No analytics, no advertising and no tracking cookies. Wildward sets no cookies unless you sign in.</li>
           <li>All pages, photos and map data load from this site itself. Your browser makes no requests to other companies when you read a profile.</li>
-          <li>Like any website, the server may keep short-lived technical logs (such as the time and address of a request) to keep the site running and secure. They are not used to profile visitors.</li>
+          <li>Like any website, the server keeps technical logs (such as the time and address of a request) to keep the site running and secure. They are deleted after 14 days and are not used to profile visitors.</li>
         </ul>
       </InfoSection>
 
       <InfoSection id="accounts" title="If you create an account">
+        {PLAIN_HTTP ? (
+          <p>
+            <strong>This site is served without HTTPS,</strong> so what you type into it, including a password, travels unencrypted. Use a
+            password you do not use anywhere else.
+          </p>
+        ) : null}
         <p>An account is optional. When you create one, we store:</p>
         <ul>
           <li>the name and email address you give, and when the account was created;</li>

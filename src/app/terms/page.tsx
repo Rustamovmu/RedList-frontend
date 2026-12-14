@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { InfoPage, InfoSection } from '@/components/InfoPage';
+import { OPERATOR } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Terms of use',
@@ -10,9 +11,13 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <InfoPage kicker="Legal" title="Terms of use" lead={<>Wildward is an <strong>educational portfolio project</strong>, offered as is.</>} updated="21 November 2026">
+    <InfoPage kicker="Legal" title="Terms of use" lead={<>Wildward is an <strong>educational portfolio project</strong>, offered as is.</>} updated="14 December 2026">
       <InfoSection id="use" title="Using the site">
         <ul>
+          <li>
+            Wildward is built and run by <a href={OPERATOR.url} className="link" rel="noopener noreferrer">{OPERATOR.name}</a> as a personal portfolio
+            project.
+          </li>
           <li>Wildward is for learning and general information. It is not scientific, legal or professional advice. For decisions that matter, check the primary sources each profile cites.</li>
           <li>We work to keep facts accurate and cited, but we cannot guarantee that every figure is complete or current. Sources are revised over time.</li>
           <li>The site is provided as is, without any warranty, and may change or go offline.</li>
@@ -21,10 +26,14 @@ export default function TermsPage() {
 
       <InfoSection id="photos" title="Photographs">
         <p>
-          Photographs belong to their creators and are used under the licence listed for each one on the{' '}
+          Species photographs belong to their creators and are used under the licence listed for each one on the{' '}
           <Link href="/credits" className="link">photo credits</Link> page and in each profile&apos;s sources (CC0, Public Domain Mark, CC BY or CC BY-SA). If
           you reuse a photograph, follow that licence: credit the creator, link the licence, and for CC BY-SA share your adaptation under the same
           licence. We resized and re-encoded each image.
+        </p>
+        <p>
+          The large pictures at the top of the home, Explore, Map, Compare and About pages, and the bird, frog and butterfly in the home
+          page&apos;s band, were supplied by the site&apos;s owner. Their creators and licences are not recorded, so they are not offered for reuse.
         </p>
       </InfoSection>
 

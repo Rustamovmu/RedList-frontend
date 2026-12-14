@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStaff } from '@/components/admin/StaffSession';
 import { errorText, type S, staffApi } from '@/lib/staff-api';
 
@@ -161,8 +161,20 @@ function StaffRow({
 }
 
 function LinkPanel({ shown, onDone }: { shown: Shown; onDone: () => void }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'no' | 'yes' | 'selected'>('no');
+  const field = useRef<HTMLInputElement>(null);
   const what = shown.link.purpose === 'invite' ? 'Invite link' : 'Password reset link';
+  function copy() {
+    // Browsers offer the clipboard only to HTTPS pages. On plain HTTP (the server reached by IP, D-092) select the link
+    // instead, so it can be copied with the keyboard.
+    if (!('clipboard' in navigator)) {
+      field.current?.focus();
+      field.current?.select();
+      setCopied('selected');
+      return;
+    }
+    navigator.clipboard.writeText(shown.link.url).then(() => setCopied('yes'), () => setCopied('no'));
+  }
   return (
     <section className="panel mt-6 space-y-3 border-lime p-5" aria-labelledby="link-h">
       <h2 id="link-h" className="text-lg font-bold text-white">{what} for {shown.name}</h2>
@@ -171,18 +183,23 @@ function LinkPanel({ shown, onDone }: { shown: Shown; onDone: () => void }) {
       </p>
       <label className="block">
         <span className="sr-only">{what}</span>
-        <input readOnly value={shown.link.url} onFocus={(e) => e.currentTarget.select()} className="field font-mono text-xs" />
+        <input ref={field} readOnly value={shown.link.url} onFocus={(e) => e.currentTarget.select()} className="field font-mono text-xs" />
       </label>
       <span className="flex flex-wrap gap-3">
         <button
           type="button"
           className="btn btn-sm btn-primary"
-          onClick={() => navigator.clipboard.writeText(shown.link.url).then(() => setCopied(true), () => setCopied(false))}
+          onClick={copy}
         >
-          {copied ? 'Copied' : 'Copy link'}
+          {copied === 'yes' ? 'Copied' : 'Copy link'}
         </button>
         <button type="button" className="btn btn-sm btn-quiet" onClick={onDone}>I have passed it on</button>
       </span>
+      {copied === 'selected' ? (
+        <p role="status" className="text-sm">
+          The link is selected: press ⌘C or Ctrl+C to copy it.
+        </p>
+      ) : null}
     </section>
   );
 }

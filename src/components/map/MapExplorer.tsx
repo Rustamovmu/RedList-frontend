@@ -114,6 +114,12 @@ export function MapExplorer({
       setNearMessage('Your browser cannot share a location here.');
       return;
     }
+    if (!window.isSecureContext) {
+      // Browsers share a position only with HTTPS pages; on plain HTTP (the server reached by IP, D-092) the request
+      // would fail as if the visitor had refused.
+      setNearMessage('Your browser shares a location only with sites served over HTTPS, and this one is not.');
+      return;
+    }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         // Matched against the map's own country shapes, in this browser. The position is never sent anywhere.

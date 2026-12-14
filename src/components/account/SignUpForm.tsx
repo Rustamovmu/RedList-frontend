@@ -6,6 +6,7 @@ import { useLocationSearch, useSignedInRedirect } from '@/components/account/use
 import { accountApi } from '@/lib/account-api';
 import { errorText } from '@/lib/api-client';
 import { setWho } from '@/lib/who';
+import { PLAIN_HTTP } from '@/lib/site';
 
 const MIN = 12;
 
@@ -52,7 +53,10 @@ export function SignUpForm() {
             <span className="label">Password</span>
             <input name="password" type="password" autoComplete="new-password" required minLength={MIN} maxLength={256} className="field mt-1.5" aria-describedby="signup-pw-hint" />
           </label>
-          <p id="signup-pw-hint" className="mt-1.5 text-[0.8125rem] text-muted">At least {MIN} characters. A few unrelated words work well.</p>
+          <p id="signup-pw-hint" className="mt-1.5 text-[0.8125rem] text-muted">
+            At least {MIN} characters. A few unrelated words work well.
+            {PLAIN_HTTP ? ' This site is served without HTTPS, so use a password you do not use anywhere else.' : null}
+          </p>
         </div>
         <label className="block">
           <span className="label">Password again</span>

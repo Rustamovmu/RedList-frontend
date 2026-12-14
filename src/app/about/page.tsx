@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { InfoPage, InfoSection } from '@/components/InfoPage';
 import type { HeaderImage } from '@/components/PageHeader';
+import { OPERATOR } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -29,13 +30,14 @@ export default function AboutPage() {
           links to the source it came from.
         </>
       }
-      updated="21 November 2026"
+      updated="14 December 2026"
       image={HEADER_IMAGE}
     >
       <InfoSection id="what" title="What this is">
         <p>
-          Wildward is an independent, educational catalogue of animal species. It is built and run as a personal portfolio project, not by a
-          conservation organization or a research institution. It is not affiliated with the IUCN, GBIF, Wikimedia or any organization listed on it.
+          Wildward is an independent, educational catalogue of animal species. It is built and run by{' '}
+          <a href={OPERATOR.url} rel="noopener noreferrer">{OPERATOR.name}</a> as a personal portfolio project, not by a conservation organization or a
+          research institution. It is not affiliated with the IUCN, GBIF, Wikimedia or any organization listed on it.
         </p>
         <p>
           Each species profile answers eight questions in the same order: what it is, how threatened it is, how many remain, where it lives, what it

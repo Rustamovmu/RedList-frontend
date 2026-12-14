@@ -2,12 +2,17 @@ import type { NextConfig } from 'next';
 
 const apiInternal = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
+// Plain HTTP on a real address (the owner's server by IP, D-092); the same test as PLAIN_HTTP in src/lib/site.ts.
+// Browsers ignore Cross-Origin-Opener-Policy there and log an error on every page, so it is left out.
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
+const plainHttp = siteUrl.startsWith('http://') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(siteUrl);
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=()' },
-  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  ...(plainHttp ? [] : [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }]),
   // The Content-Security-Policy header is set per request in src/proxy.ts (it carries a nonce).
   // HSTS is set by Nginx, where TLS ends (deploy/nginx in the backend repo).
 ];
